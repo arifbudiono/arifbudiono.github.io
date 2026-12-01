@@ -70,7 +70,7 @@ const sections = [
         />
         <ul class="work-grid">
           {projects.map((project, i) => (
-            <li><ProjectCard project={project} index={i + 1} headingLevel="h3" /></li>
+            <li><ProjectCard project={project} index={i + 1} headingLevel="h3" highlight={i === 1} /></li>
           ))}
         </ul>
       </section>

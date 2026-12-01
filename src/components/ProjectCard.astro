@@ -9,16 +9,18 @@ interface Props {
   /** Position in the list, shown as "01" in the panel corner. */
   index: number;
   headingLevel?: 'h2' | 'h3';
+  /** Fill the snippet panel with the accent color (one card on the home page). */
+  highlight?: boolean;
 }
 
-const { project, index, headingLevel: Heading = 'h2' } = Astro.props;
+const { project, index, headingLevel: Heading = 'h2', highlight = false } = Astro.props;
 const { title, description, tags, repo, snippet } = project.data;
 const number = String(index).padStart(2, '0');
 ---
 
 <div class="project-card-container">
 <article class="project-card">
-  <div class="panel">
+  <div class:list={['panel', { highlight }]}>
     <div class="panel-head" aria-hidden="true">
       <span class="file">{snippet.file}</span>
       <span class="num">{number}</span>
@@ -58,6 +60,7 @@ const number = String(index).padStart(2, '0');
   .project-card {
     position: relative;
     display: grid;
+    grid-template-rows: auto 1fr;
     height: 100%;
     border: 1px solid var(--c-border);
     border-radius: var(--radius);
@@ -89,13 +92,15 @@ const number = String(index).padStart(2, '0');
     outline: none;
   }
 
-  /* Terminal snippet panel */
+  /* Terminal snippet panel: a fixed height keeps titles aligned across a row,
+     as in the reference. Panel is a shade darker than the card body in both themes. */
   .panel {
     min-width: 0;
-    min-height: 8rem;
+    height: 11rem;
+    overflow: hidden;
     padding: var(--space-3) var(--space-4) var(--space-4);
     border-bottom: 1px solid var(--c-border);
-    background-color: var(--c-code-bg);
+    background-color: var(--c-panel);
     background-image:
       linear-gradient(var(--c-grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
@@ -131,6 +136,21 @@ const number = String(index).padStart(2, '0');
     overflow-wrap: anywhere;
     font-size: 0.75rem;
     line-height: 1.6;
+  }
+
+  /* Accent panel: solid accent with contrast-colored text, overriding Shiki colors. */
+  .panel.highlight {
+    background-color: var(--c-accent);
+    background-image:
+      linear-gradient(var(--c-grid-on-accent) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid-on-accent) 1px, transparent 1px);
+  }
+
+  .panel.highlight .file,
+  .panel.highlight .num,
+  .panel.highlight :global(.astro-code),
+  .panel.highlight :global(.astro-code span) {
+    color: var(--c-accent-contrast);
   }
 
   /* Card body */
@@ -192,7 +212,13 @@ const number = String(index).padStart(2, '0');
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     }
 
+    .project-card {
+      grid-template-rows: none;
+    }
+
     .panel {
+      height: auto;
+      min-height: 11rem;
       border-bottom: 0;
       border-right: 1px solid var(--c-border);
     }
