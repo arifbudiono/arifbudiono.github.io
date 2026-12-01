@@ -1,0 +1,75 @@
+---
+interface Props {
+  current: number;
+  last: number;
+  /** URL of the newer page (lower number), if any. */
+  prev?: string;
+  /** URL of the older page (higher number), if any. */
+  next?: string;
+}
+
+const { current, last, prev, next } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+{last > 1 && (
+  <nav class="pagination" aria-label="Pagination">
+    {prev ? (
+      <a class="newer" href={prev} rel="prev">← newer</a>
+    ) : (
+      <span class="newer" aria-disabled="true">← newer</span>
+    )}
+
+    <p class="count">
+      <span class="visually-hidden">Page </span>{pad(current)}
+      <span aria-hidden="true"> / </span><span class="visually-hidden"> of </span>{pad(last)}
+    </p>
+
+    {next ? (
+      <a class="older" href={next} rel="next">older →</a>
+    ) : (
+      <span class="older" aria-disabled="true">older →</span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin-top: var(--space-7);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+  }
+
+  a,
+  span[aria-disabled] {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  a {
+    color: var(--c-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--c-accent);
+  }
+
+  span[aria-disabled] {
+    color: var(--c-muted);
+    opacity: 0.6;
+  }
+
+  .older {
+    justify-self: end;
+  }
+
+  .count {
+    color: var(--c-muted);
+  }
+</style>

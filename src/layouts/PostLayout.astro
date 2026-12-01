@@ -1,0 +1,94 @@
+---
+import type { MarkdownHeading } from 'astro';
+import '../styles/prose.css';
+import BaseLayout from './BaseLayout.astro';
+import PostMeta from '../components/PostMeta.astro';
+import TagList from '../components/TagList.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import SeriesNav from '../components/SeriesNav.astro';
+import type { Post } from '../lib/posts';
+import { getSeries } from '../lib/posts';
+import { readingTime } from '../lib/reading-time';
+
+interface Props {
+  post: Post;
+  headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, date, updated, tags, draft, series, lang } = post.data;
+const seriesParts = series ? await getSeries(series) : [];
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <article class="container prose-width post">
+    <header class="post-header">
+      <PostMeta date={date} updated={updated} minutes={readingTime(post.body)} draft={draft} />
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <TagList tags={tags} class="tags" />
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    {series && <SeriesNav name={series} parts={seriesParts} currentId={post.id} />}
+
+    <footer class="post-footer">
+      <a href="/posts/">← all posts</a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--fs-xl);
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    margin-top: var(--space-4);
+    font-size: var(--fs-md);
+    line-height: 1.65;
+    color: var(--c-text-2);
+  }
+
+  .post-header :global(.tags) {
+    margin-top: var(--space-4);
+  }
+
+  .prose {
+    margin-top: var(--space-6);
+  }
+
+  .post-footer {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--c-border);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+  }
+
+  .post-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .post-footer a:hover {
+    color: var(--c-accent);
+  }
+</style>

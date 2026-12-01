@@ -83,6 +83,15 @@ samp {
   padding-inline: var(--gutter);
 }
 
+/* Narrower columns for index pages and articles. */
+.container.content {
+  max-width: calc(var(--w-content) + 2 * var(--gutter));
+}
+
+.container.prose-width {
+  max-width: calc(var(--w-prose) + 2 * var(--gutter));
+}
+
 .visually-hidden {
   position: absolute !important;
   width: 1px;

@@ -1,0 +1,116 @@
+---
+import type { Post } from '../lib/posts';
+import { postUrl } from '../lib/posts';
+
+interface Props {
+  name: string;
+  parts: Post[];
+  currentId: string;
+}
+
+const { name, parts, currentId } = Astro.props;
+const index = parts.findIndex((p) => p.id === currentId);
+const prev = index > 0 ? parts[index - 1] : undefined;
+const next = index >= 0 && index < parts.length - 1 ? parts[index + 1] : undefined;
+---
+
+{parts.length > 1 && (
+  <aside class="series" aria-labelledby="series-title">
+    <p class="label">
+      series <span class="sep" aria-hidden="true">/</span> part {index + 1} of {parts.length}
+    </p>
+    <h2 id="series-title">{name}</h2>
+    <ol>
+      {parts.map((part) => (
+        <li>
+          {part.id === currentId ? (
+            <span aria-current="page">{part.data.title}</span>
+          ) : (
+            <a href={postUrl(part)}>{part.data.title}</a>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="step">
+      {prev && <a href={postUrl(prev)} rel="prev">← previous part</a>}
+      {next && <a class="next" href={postUrl(next)} rel="next">next part →</a>}
+    </div>
+  </aside>
+)}
+
+<style>
+  .series {
+    margin-top: var(--space-8);
+    padding: var(--space-5);
+    border: 1px solid var(--c-border);
+    border-left: 2px solid var(--c-accent);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+  }
+
+  h2 {
+    margin-top: var(--space-2);
+    font-size: var(--fs-md);
+  }
+
+  ol {
+    margin: var(--space-4) 0 0;
+    padding-left: 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+
+  li::marker {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  ol a {
+    color: var(--c-text-2);
+    text-decoration: underline;
+    text-decoration-color: var(--c-border);
+    text-underline-offset: 3px;
+  }
+
+  ol a:hover {
+    color: var(--c-accent);
+    text-decoration-color: var(--c-accent);
+  }
+
+  [aria-current] {
+    color: var(--c-text);
+    font-weight: 700;
+  }
+
+  .step {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+  }
+
+  .step a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--c-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .step a:hover {
+    color: var(--c-accent);
+  }
+
+  .next {
+    margin-left: auto;
+  }
+</style>

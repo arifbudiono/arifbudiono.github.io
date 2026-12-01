@@ -1,0 +1,96 @@
+---
+import type { Post } from '../lib/posts';
+import { formatDate, postUrl } from '../lib/posts';
+import TagList from './TagList.astro';
+
+interface Props {
+  post: Post;
+  /** Compact = date + title only (used for "Recent posts" on the home page). */
+  compact?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, compact = false, headingLevel: Heading = 'h2' } = Astro.props;
+const { title, description, date, tags, draft } = post.data;
+---
+
+<li class:list={['post-item', { compact }]}>
+  <time class="date" datetime={date.toISOString()}>{formatDate(date)}</time>
+  <div class="body">
+    <Heading class="title">
+      <a href={postUrl(post)}>{title}</a>
+      {draft && <span class="draft">draft</span>}
+    </Heading>
+    {!compact && <p class="description">{description}</p>}
+    {!compact && <TagList tags={tags} class="tags" />}
+  </div>
+</li>
+
+<style>
+  .post-item {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+    line-height: 1.9;
+  }
+
+  .title {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+
+  .title a {
+    color: var(--c-text);
+    text-decoration: none;
+  }
+
+  .title a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-underline-offset: 3px;
+  }
+
+  .draft {
+    margin-left: var(--space-2);
+    padding: 0.1em 0.5em;
+    border: 1px solid var(--c-accent);
+    border-radius: var(--radius);
+    color: var(--c-accent);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    vertical-align: middle;
+  }
+
+  .description {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--c-text-2);
+  }
+
+  .body :global(.tags) {
+    margin-top: var(--space-2);
+  }
+
+  .compact {
+    padding-block: var(--space-4);
+  }
+
+  .compact .title {
+    font-size: var(--fs-base);
+  }
+
+  @media (min-width: 40rem) {
+    .post-item {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+</style>

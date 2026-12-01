@@ -1,0 +1,56 @@
+---
+import { formatDate } from '../lib/posts';
+
+interface Props {
+  date: Date;
+  updated?: Date;
+  minutes: number;
+  draft?: boolean;
+}
+
+const { date, updated, minutes, draft } = Astro.props;
+---
+
+<p class="label post-meta">
+  <a href="/posts/">posts</a>
+  <span class="sep" aria-hidden="true"> / </span>
+  <time datetime={date.toISOString()}>{formatDate(date)}</time>
+  <span class="dot" aria-hidden="true">·</span>
+  <span>{minutes} min read</span>
+  {updated && (
+    <>
+      <span class="dot" aria-hidden="true">·</span>
+      <span>updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>
+    </>
+  )}
+  {draft && <span class="draft">draft</span>}
+</p>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--c-text);
+  }
+
+  .dot {
+    color: var(--c-accent);
+  }
+
+  .draft {
+    padding: 0 0.5em;
+    border: 1px solid var(--c-accent);
+    border-radius: var(--radius);
+    color: var(--c-accent);
+  }
+</style>

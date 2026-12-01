@@ -1,0 +1,52 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import Pagination from '../../components/Pagination.astro';
+import { getPosts, type Post } from '../../lib/posts';
+
+// getStaticPaths runs in isolation and cannot read module-level constants.
+export const getStaticPaths = (async ({ paginate }) => {
+  return paginate(await getPosts(), { pageSize: 5 });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+}
+
+const { page } = Astro.props;
+const title = 'All posts';
+---
+
+<BaseLayout
+  title={page.currentPage === 1 ? title : `${title}, page ${page.currentPage}`}
+  description="Every post on the site, newest first."
+>
+  <div class="container content">
+    <PageHeader
+      eyebrow={['index', `page ${page.currentPage} of ${page.lastPage}`]}
+      title={title}
+      lead="Every post on the site, newest first."
+    />
+
+    <ol class="post-list" reversed start={page.total - page.start}>
+      {page.data.map((post) => <PostListItem post={post} />)}
+    </ol>
+
+    <Pagination
+      current={page.currentPage}
+      last={page.lastPage}
+      prev={page.url.prev}
+      next={page.url.next}
+    />
+  </div>
+</BaseLayout>
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

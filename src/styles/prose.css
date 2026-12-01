@@ -1,0 +1,119 @@
+/*
+ * Article typography. Scoped to .prose so page chrome is unaffected.
+ * Line length is capped by --w-prose (~70 characters).
+ * Full code block styling (language label, copy button) arrives in stage 4.
+ */
+.prose {
+  max-width: var(--w-prose);
+  font-size: 1.0625rem; /* 17px */
+  line-height: var(--lh-body);
+  color: var(--c-text-2);
+}
+
+.prose > * + * {
+  margin-top: var(--space-5);
+}
+
+.prose h2 {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--c-border);
+  font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.625rem);
+  letter-spacing: -0.01em;
+}
+
+.prose h3 {
+  margin-top: var(--space-6);
+  font-size: 1.1875rem;
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: var(--space-3);
+}
+
+.prose :is(h2, h3) {
+  scroll-margin-top: var(--space-5);
+}
+
+.prose a {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  color: var(--c-accent);
+}
+
+.prose strong {
+  color: var(--c-text);
+  font-weight: 700;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.5rem;
+}
+
+.prose li + li {
+  margin-top: var(--space-2);
+}
+
+.prose li::marker {
+  color: var(--c-muted);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding: var(--space-3) var(--space-5);
+  border-left: 2px solid var(--c-accent);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--c-border);
+  margin-block: var(--space-7);
+}
+
+.prose :not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: var(--c-surface);
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+/* Interim: long lines scroll inside the block, never the page. */
+.prose pre {
+  overflow-x: auto;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.prose :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--c-border);
+  text-align: left;
+}
+
+.prose img {
+  display: block;
+  border-radius: var(--radius);
+}
