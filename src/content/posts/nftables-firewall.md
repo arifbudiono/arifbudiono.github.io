@@ -1,18 +1,19 @@
 ---
-title: "A default-deny firewall with nftables"
-description: "Replacing ad-hoc iptables rules with a single, readable nftables ruleset that allows SSH, HTTP and HTTPS and drops everything else."
+title: "Firewall default-deny dengan nftables"
+description: "Mengganti aturan iptables yang tambal sulam dengan satu ruleset nftables yang mudah dibaca: izinkan SSH, HTTP dan HTTPS, tolak sisanya."
 date: 2025-03-22
 tags: [linux, nftables, firewall, security, hardening]
 featured: false
-series: "Hardening a fresh Linux server"
+series: "Hardening server Linux baru"
 seriesPart: 2
+lang: id
 ---
 
-With SSH locked down, the next layer is a firewall. nftables has been the default backend on Debian and Ubuntu for years, and its syntax is far easier to review than a long list of `iptables` commands.
+Setelah SSH dikunci, lapisan berikutnya adalah firewall. nftables sudah bertahun-tahun menjadi backend default di Debian dan Ubuntu, dan sintaksnya jauh lebih mudah ditinjau daripada deretan panjang perintah `iptables`.
 
-## The ruleset
+## Ruleset
 
-Everything lives in one file. The policy on `input` is `drop`, so only what is listed gets through:
+Semuanya ada di satu file. Policy untuk chain `input` adalah `drop`, jadi hanya yang tercantum yang boleh lewat:
 
 ```bash
 #!/usr/sbin/nft -f
@@ -44,21 +45,21 @@ table inet filter {
 }
 ```
 
-The `limit rate` on port 22 is a cheap first defence against brute force. Part 3 adds a smarter one.
+`limit rate` pada port 22 adalah pertahanan awal yang murah terhadap brute force. Bagian 3 menambahkan pertahanan yang lebih cerdas.
 
-## Apply it safely
+## Terapkan dengan aman
 
-Load the file, then enable the service so it survives a reboot:
+Muat file-nya, lalu aktifkan service agar tetap berlaku setelah reboot:
 
 ```bash
-sudo nft -c -f /etc/nftables.conf   # syntax check only
+sudo nft -c -f /etc/nftables.conf   # cek sintaks saja
 sudo nft -f /etc/nftables.conf
 sudo systemctl enable --now nftables
 sudo nft list ruleset
 ```
 
-> If you are connected over SSH, keep the session open and test a new connection from another terminal before you log out.
+> Bila Anda terhubung lewat SSH, biarkan sesi tetap terbuka dan uji koneksi baru dari terminal lain sebelum logout.
 
-## A note on Docker
+## Catatan soal Docker
 
-Docker writes its own rules for published ports and bypasses the `input` chain. If a container publishes a port, it is reachable regardless of this ruleset. Bind such ports to `127.0.0.1` and put a reverse proxy in front instead.
+Docker menulis aturannya sendiri untuk port yang di-publish dan melewati chain `input`. Bila container mem-publish sebuah port, port itu tetap bisa dijangkau apa pun isi ruleset ini. Bind port seperti itu ke `127.0.0.1` dan pasang reverse proxy di depannya.

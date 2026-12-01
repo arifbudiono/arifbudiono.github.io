@@ -3,6 +3,7 @@ import type { MarkdownHeading } from 'astro';
 import '../styles/prose.css';
 import '../styles/code.css';
 import BaseLayout from './BaseLayout.astro';
+import { SITE } from '../config';
 import PostMeta from '../components/PostMeta.astro';
 import TagList from '../components/TagList.astro';
 import TableOfContents from '../components/TableOfContents.astro';
@@ -24,7 +25,7 @@ const seriesParts = series ? await getSeries(series) : [];
 <BaseLayout
   title={title}
   description={description}
-  lang={lang}
+  lang={lang ?? SITE.contentLang}
   og={{ type: 'article', publishedTime: date, modifiedTime: updated, tags }}
 >
   <!-- Pagefind indexes only post pages: title, description, tags and body. -->

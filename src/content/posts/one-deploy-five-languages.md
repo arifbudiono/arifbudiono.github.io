@@ -1,14 +1,15 @@
 ---
-title: "One deploy, five languages: shell to container"
-description: "Shipping a small internal web app touches Bash, a Dockerfile, Compose YAML, an Nginx vhost and a PowerShell check from the Windows side. Here is the whole path in one place."
+title: "Satu deploy, lima bahasa: dari shell ke container"
+description: "Mengirim aplikasi web internal kecil melibatkan Bash, Dockerfile, Compose YAML, vhost Nginx, dan pengecekan PowerShell dari sisi Windows. Ini seluruh alurnya dalam satu tempat."
 date: 2026-11-28
 tags: [docker, nginx, bash, powershell, deployment]
 featured: false
+lang: id
 ---
 
-A typical internal deploy crosses several tools. This post walks through one, end to end, and doubles as a reference for how code looks on this site: every block has a language label, a copy button, and long lines scroll inside the block instead of stretching the page.
+Deploy internal yang umum melewati beberapa tool sekaligus. Tulisan ini menelusuri satu deploy dari awal sampai akhir, sekaligus menjadi contoh tampilan kode di situs ini: setiap blok punya label bahasa, tombol copy, dan baris panjang di-scroll di dalam blok tanpa melebarkan halaman.
 
-## 1. Build and push (Bash)
+## 1. Build dan push (Bash)
 
 ```bash
 #!/usr/bin/env bash
@@ -22,7 +23,7 @@ docker push "$IMAGE:$TAG" && docker push "$IMAGE:latest"
 echo "pushed $IMAGE:$TAG"
 ```
 
-## 2. The image (Dockerfile)
+## 2. Image-nya (Dockerfile)
 
 ```dockerfile
 FROM python:3.13-slim AS base
@@ -36,7 +37,7 @@ HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request,sys
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--access-logfile", "-", "app:create_app()"]
 ```
 
-## 3. Run it (Compose YAML)
+## 3. Jalankan (Compose YAML)
 
 ```yaml
 services:
@@ -53,7 +54,7 @@ services:
       com.example.description: "Inventory API for the ops team; exposes /healthz, /metrics and /api/v1/servers behind the shared Nginx reverse proxy"
 ```
 
-## 4. Expose it (Nginx)
+## 4. Publikasikan (Nginx)
 
 ```nginx
 server {
@@ -72,9 +73,9 @@ server {
 }
 ```
 
-## 5. Check it from Windows (PowerShell)
+## 5. Cek dari Windows (PowerShell)
 
-The service desk runs Windows, so the smoke test is a PowerShell one-liner they can paste:
+Tim service desk memakai Windows, jadi smoke test-nya berupa one-liner PowerShell yang bisa langsung mereka tempel:
 
 ```powershell
 $r = Invoke-RestMethod -Uri 'https://inventory.example.com/api/v1/servers?os=windows-server&status=pending-reboot&fields=name,os,build,uptimeDays' -Headers @{ Authorization = "Bearer $env:INVENTORY_TOKEN" } -TimeoutSec 10
@@ -83,7 +84,7 @@ $r | Sort-Object uptimeDays -Descending | Format-Table name, os, build, uptimeDa
 
 ## Output
 
-Plain text blocks get a `text` label:
+Blok teks biasa mendapat label `text`:
 
 ```text
 name       os                    build  uptimeDays

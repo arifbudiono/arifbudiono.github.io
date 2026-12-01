@@ -1,14 +1,15 @@
 ---
-title: "Log rotation for your own applications"
-description: "Writing a logrotate rule for a custom service, choosing between copytruncate and a reload signal, and testing the rule without waiting a day."
+title: "Log rotation untuk aplikasi buatan sendiri"
+description: "Menulis aturan logrotate untuk service custom, memilih antara copytruncate dan sinyal reload, serta menguji aturan tanpa harus menunggu sehari."
 date: 2025-10-11
 tags: [linux, logrotate, logging]
 featured: false
+lang: id
 ---
 
-Distribution packages ship their own logrotate rules. Your in-house app does not, and one day `/var/log` fills the root partition. A rule takes five minutes to write.
+Paket distribusi membawa aturan logrotate sendiri. Aplikasi internal Anda tidak, dan suatu hari `/var/log` memenuhi partisi root. Menulis aturannya hanya butuh lima menit.
 
-## The rule
+## Aturannya
 
 ```bash
 # /etc/logrotate.d/inventory-api
@@ -27,17 +28,17 @@ Distribution packages ship their own logrotate rules. Your in-house app does not
 }
 ```
 
-## copytruncate or a signal?
+## copytruncate atau sinyal?
 
-- **Signal (`postrotate`)**: the app reopens its log file. Nothing is lost, but the app must handle `SIGHUP`.
-- **`copytruncate`**: logrotate copies the file and truncates it in place. Works with any app, but lines written during the copy can be lost.
+- **Sinyal (`postrotate`)**: aplikasi membuka ulang file log-nya. Tidak ada yang hilang, tetapi aplikasi harus menangani `SIGHUP`.
+- **`copytruncate`**: logrotate menyalin file lalu mengosongkannya di tempat. Bekerja untuk aplikasi apa pun, tetapi baris yang ditulis selama proses salin bisa hilang.
 
-Prefer the signal when you control the code.
+Pilih sinyal bila Anda memegang kode aplikasinya.
 
-## Test without waiting
+## Uji tanpa menunggu
 
 ```bash
 sudo logrotate --debug /etc/logrotate.d/inventory-api   # dry run
-sudo logrotate --force /etc/logrotate.d/inventory-api   # rotate now
+sudo logrotate --force /etc/logrotate.d/inventory-api   # rotasi sekarang
 ls -lh /var/log/inventory-api/
 ```

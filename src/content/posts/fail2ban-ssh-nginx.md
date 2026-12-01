@@ -1,22 +1,23 @@
 ---
-title: "Banning repeat offenders with fail2ban"
-description: "Configuring fail2ban jails for SSH and Nginx, using the nftables backend, and checking that bans actually happen."
+title: "Memblokir penyerang berulang dengan fail2ban"
+description: "Mengonfigurasi jail fail2ban untuk SSH dan Nginx dengan backend nftables, lalu memastikan ban benar-benar terjadi."
 date: 2025-04-12
 tags: [linux, fail2ban, nginx, security, hardening]
 featured: false
-series: "Hardening a fresh Linux server"
+series: "Hardening server Linux baru"
 seriesPart: 3
+lang: id
 ---
 
-Rate limits slow attackers down; fail2ban makes them go away. It watches log files (or the systemd journal), counts failures per IP, and inserts a temporary ban.
+Rate limit memperlambat penyerang; fail2ban membuat mereka pergi. fail2ban memantau file log (atau journal systemd), menghitung kegagalan per IP, lalu memasang ban sementara.
 
-## Install and configure
+## Instal dan konfigurasi
 
 ```bash
 sudo apt install fail2ban
 ```
 
-Never edit `jail.conf`. Put your settings in `jail.local`:
+Jangan pernah mengedit `jail.conf`. Taruh pengaturan Anda di `jail.local`:
 
 ```ini
 # /etc/fail2ban/jail.local
@@ -38,7 +39,7 @@ logpath  = /var/log/nginx/access.log
 maxretry = 10
 ```
 
-## Verify
+## Verifikasi
 
 ```bash
 sudo systemctl restart fail2ban
@@ -46,8 +47,8 @@ sudo fail2ban-client status
 sudo fail2ban-client status sshd
 ```
 
-After a day on a public IP, the `Total banned` counter for `sshd` is rarely zero.
+Setelah sehari di IP publik, penghitung `Total banned` untuk `sshd` jarang sekali nol.
 
-## Series wrap-up
+## Penutup seri
 
-Three small changes (key-only SSH, a default-deny firewall, and automatic bans) remove most of the noise a public server attracts. None of them replace patching: enable `unattended-upgrades` for security updates as well.
+Tiga perubahan kecil (SSH hanya dengan key, firewall default-deny, dan ban otomatis) menghilangkan sebagian besar "kebisingan" yang menimpa server publik. Tidak satu pun menggantikan patching: aktifkan juga `unattended-upgrades` untuk update keamanan.

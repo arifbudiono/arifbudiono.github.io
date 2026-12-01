@@ -1,14 +1,15 @@
 ---
-title: "Nginx as a reverse proxy for internal services"
-description: "One Nginx instance in front of several apps: upstream blocks, the headers your backends need, WebSocket support, and sane timeouts."
+title: "Nginx sebagai reverse proxy untuk layanan internal"
+description: "Satu instance Nginx di depan beberapa aplikasi: blok upstream, header yang dibutuhkan backend, dukungan WebSocket, dan timeout yang wajar."
 date: 2025-06-07
 tags: [nginx, reverse-proxy, linux, web]
 featured: true
+lang: id
 ---
 
-Most self-hosted apps expect to sit behind a reverse proxy. Nginx terminates TLS, adds the forwarding headers, and routes by hostname, so each app can listen on `127.0.0.1` only.
+Sebagian besar aplikasi self-hosted dirancang untuk berjalan di belakang reverse proxy. Nginx mengurus TLS, menambahkan header forwarding, dan meneruskan request berdasarkan hostname, sehingga setiap aplikasi cukup listen di `127.0.0.1`.
 
-## A minimal server block
+## Server block minimal
 
 ```nginx
 upstream grafana {
@@ -36,9 +37,9 @@ server {
 }
 ```
 
-## WebSockets
+## WebSocket
 
-Apps with live updates need the `Upgrade` handshake passed through. A `map` keeps the `Connection` header correct for both normal and upgraded requests:
+Aplikasi dengan update real-time butuh handshake `Upgrade` diteruskan. Sebuah `map` menjaga header `Connection` tetap benar, baik untuk request biasa maupun yang di-upgrade:
 
 ```nginx
 map $http_upgrade $connection_upgrade {
@@ -55,13 +56,13 @@ location /api/live/ {
 }
 ```
 
-## Test before reload
+## Uji sebelum reload
 
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-A single log line from a misbehaving backend often explains more than any dashboard. This one is from an upstream that closed connections early:
+Satu baris log dari backend yang bermasalah sering menjelaskan lebih banyak daripada dashboard mana pun. Baris ini berasal dari upstream yang menutup koneksi terlalu cepat:
 
 ```text
 2025/06/07 21:14:03 [error] 1182#1182: *4471 upstream prematurely closed connection while reading response header from upstream, client: 203.0.113.24, server: grafana.example.com, request: "GET /api/dashboards/home HTTP/1.1", upstream: "http://127.0.0.1:3000/api/dashboards/home", host: "grafana.example.com"

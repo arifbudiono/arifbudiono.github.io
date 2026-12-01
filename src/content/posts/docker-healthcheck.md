@@ -1,16 +1,17 @@
 ---
-title: "Docker healthchecks that mean something"
-description: "Writing HEALTHCHECK instructions that test the app rather than the process, wiring them into Compose with depends_on, and reading the results."
+title: "Docker healthcheck yang benar-benar bermakna"
+description: "Menulis instruksi HEALTHCHECK yang menguji aplikasi, bukan sekadar proses, menghubungkannya ke Compose lewat depends_on, dan membaca hasilnya."
 date: 2026-01-17
 tags: [docker, docker-compose, monitoring, linux]
 featured: true
+lang: id
 ---
 
-A running container is not a healthy container. The process can be alive while the app returns 500 for every request. A healthcheck lets Docker, and anything that reads its status, tell the difference.
+Container yang berjalan belum tentu sehat. Prosesnya bisa hidup sementara aplikasinya membalas 500 untuk setiap request. Healthcheck membuat Docker, dan apa pun yang membaca statusnya, bisa membedakan keduanya.
 
-## In the Dockerfile
+## Di Dockerfile
 
-Check an endpoint that touches the app's real dependencies, not just a static page:
+Cek endpoint yang menyentuh dependency nyata aplikasi, bukan sekadar halaman statis:
 
 ```dockerfile
 FROM python:3.13-slim
@@ -22,11 +23,11 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
 CMD ["gunicorn", "-b", "0.0.0.0:8000", "app:app"]
 ```
 
-Using Python for the probe avoids installing `curl` into a slim image.
+Memakai Python untuk probe menghindari pemasangan `curl` di image slim.
 
-## In Compose
+## Di Compose
 
-`depends_on` with `condition: service_healthy` makes the app wait until the database is ready, not merely started:
+`depends_on` dengan `condition: service_healthy` membuat aplikasi menunggu sampai database siap, bukan sekadar sudah start:
 
 ```yaml
 services:
@@ -54,11 +55,11 @@ secrets:
     file: ./secrets/db_password.txt
 ```
 
-## Reading the status
+## Membaca status
 
 ```bash
 docker ps --format 'table {{.Names}}\t{{.Status}}'
 docker inspect --format '{{json .State.Health}}' app-1 | python3 -m json.tool
 ```
 
-The `Log` array in the inspect output holds the last few probe results, including their output. It is the first place to look when a container flips to `unhealthy`.
+Array `Log` pada output inspect berisi beberapa hasil probe terakhir, lengkap dengan output-nya. Di situlah tempat pertama yang perlu dilihat ketika container berubah menjadi `unhealthy`.

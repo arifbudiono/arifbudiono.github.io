@@ -1,35 +1,36 @@
 ---
-title: "A field guide to journalctl"
-description: "The journalctl flags I actually use during incidents: filtering by unit, time and priority, following boots, and keeping the journal from eating the disk."
+title: "Panduan lapangan journalctl"
+description: "Flag journalctl yang benar-benar saya pakai saat insiden: filter per unit, waktu dan prioritas, menelusuri boot sebelumnya, dan mencegah journal memakan disk."
 date: 2026-10-31
 tags: [linux, systemd, logging, troubleshooting]
 featured: false
+lang: id
 ---
 
-On systemd machines the journal is often the fastest route to an answer, as long as you know how to cut it down to the lines that matter.
+Di mesin dengan systemd, journal sering menjadi jalan tercepat menuju jawaban, asalkan Anda tahu cara memangkasnya sampai tinggal baris yang penting.
 
-## Filter, then read
+## Filter dulu, baru baca
 
 ```bash
-journalctl -u nginx.service --since "1 hour ago"        # one unit, recent
-journalctl -p warning -b                                 # warnings and worse, this boot
-journalctl -b -1 -e                                      # end of the previous boot
-journalctl -k --grep "I/O error"                         # kernel messages only
-journalctl _PID=4182                                     # one process
-journalctl -u app.service -o json-pretty -n 5            # structured fields
+journalctl -u nginx.service --since "1 hour ago"        # satu unit, yang terbaru
+journalctl -p warning -b                                 # warning ke atas, boot ini
+journalctl -b -1 -e                                      # akhir boot sebelumnya
+journalctl -k --grep "I/O error"                         # pesan kernel saja
+journalctl _PID=4182                                     # satu proses
+journalctl -u app.service -o json-pretty -n 5            # field terstruktur
 ```
 
-`-b -1` is the one to remember after an unexpected reboot: it shows how the last boot ended.
+`-b -1` adalah yang perlu diingat setelah reboot tak terduga: perintah ini menunjukkan bagaimana boot terakhir berakhir.
 
-## Follow several units at once
+## Pantau beberapa unit sekaligus
 
 ```bash
 journalctl -f -u nginx.service -u app.service -u postgresql.service
 ```
 
-## Keep it bounded
+## Batasi ukurannya
 
-By default the journal may use up to 10% of the filesystem. Set an explicit limit:
+Secara default journal boleh memakai hingga 10% filesystem. Tetapkan batas yang eksplisit:
 
 ```ini
 # /etc/systemd/journald.conf.d/size.conf

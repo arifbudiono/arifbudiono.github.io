@@ -19,7 +19,7 @@ export async function GET(context: APIContext) {
       link: postUrl(post),
       categories: post.data.tags,
     })),
-    customData: `<language>${SITE.lang}</language>`,
+    customData: `<language>${SITE.contentLang}</language>`,
     trailingSlash: true,
   });
 }

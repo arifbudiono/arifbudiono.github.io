@@ -1,17 +1,18 @@
 ---
-title: "Disk usage alerts with 40 lines of Python"
-description: "A dependency-free Python script that checks mount points against thresholds and posts a message to a chat webhook, run by a systemd timer."
+title: "Peringatan disk penuh dengan 40 baris Python"
+description: "Script Python tanpa dependency yang mengecek mount point terhadap ambang batas dan mengirim pesan ke webhook chat, dijalankan oleh systemd timer."
 date: 2026-07-25
 updated: 2026-09-12
 tags: [python, automation, monitoring, linux]
 featured: false
+lang: id
 ---
 
-Not every server needs a full monitoring stack. For a handful of machines, a small script that warns before a disk fills up covers the most common outage.
+Tidak semua server butuh stack monitoring lengkap. Untuk segelintir mesin, script kecil yang memberi peringatan sebelum disk penuh sudah menutup penyebab gangguan yang paling umum.
 
-## The script
+## Script-nya
 
-Only the standard library, so it runs on any Python 3.9+ without a virtualenv:
+Hanya standard library, jadi bisa jalan di Python 3.9+ mana pun tanpa virtualenv:
 
 ```python
 #!/usr/bin/env python3
@@ -49,7 +50,7 @@ if __name__ == "__main__":
     main()
 ```
 
-## Schedule it
+## Jadwalkan
 
 ```ini
 # /etc/systemd/system/disk-alert.service
@@ -59,6 +60,6 @@ EnvironmentFile=/etc/disk-alert.env
 ExecStart=/usr/local/bin/disk-alert.py
 ```
 
-Pair it with a timer that runs every 15 minutes, as in the [rsync backup post](/posts/rsync-backup-systemd-timer/).
+Pasangkan dengan timer yang berjalan setiap 15 menit, seperti di [tulisan backup rsync](/posts/rsync-backup-systemd-timer/).
 
-**Update:** the webhook URL moved from the script to an `EnvironmentFile` readable only by root, so the script can live in a public repository.
+**Update:** URL webhook dipindahkan dari script ke `EnvironmentFile` yang hanya bisa dibaca root, sehingga script-nya aman disimpan di repository publik.

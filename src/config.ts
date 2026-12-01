@@ -9,7 +9,8 @@ export const SITE = {
   description:
     'Notes and projects from a System Administrator: Linux servers, Python/Bash automation, Docker, Nginx, and Windows Server.',
   topics: ['linux', 'docker', 'nginx', 'automation'],
-  lang: 'en',
+  lang: 'en', // UI language (nav, labels, pages)
+  contentLang: 'id', // default language of posts; a post can override with `lang` in frontmatter
   // Home page hero
   role: 'System Administrator',
   company: 'IMIP', // empty = hidden

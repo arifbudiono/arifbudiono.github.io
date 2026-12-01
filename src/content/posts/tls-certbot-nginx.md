@@ -1,14 +1,15 @@
 ---
-title: "Free TLS certificates with Certbot and Nginx"
-description: "Issuing Let's Encrypt certificates with the webroot method, renewing them on a timer, and reloading Nginx only when something changed."
+title: "Sertifikat TLS gratis dengan Certbot dan Nginx"
+description: "Menerbitkan sertifikat Let's Encrypt dengan metode webroot, memperbaruinya lewat timer, dan me-reload Nginx hanya bila ada yang berubah."
 date: 2025-07-19
 tags: [nginx, tls, letsencrypt, linux]
 featured: false
+lang: id
 ---
 
-Certbot's Nginx plugin edits your config for you. I prefer the webroot method: Certbot only writes a file, and the Nginx config stays under version control.
+Plugin Nginx milik Certbot akan mengedit konfigurasi Anda secara otomatis. Saya lebih suka metode webroot: Certbot hanya menulis sebuah file, dan konfigurasi Nginx tetap berada di bawah version control.
 
-## Serve the challenge directory
+## Sajikan direktori challenge
 
 ```nginx
 server {
@@ -25,16 +26,16 @@ server {
 }
 ```
 
-## Issue the certificate
+## Terbitkan sertifikat
 
 ```bash
 sudo mkdir -p /var/www/acme
 sudo certbot certonly --webroot -w /var/www/acme -d example.com -d www.example.com
 ```
 
-## Reload on renewal
+## Reload saat pembaruan
 
-The Debian package already ships a `certbot.timer`. Add a deploy hook so Nginx reloads only when a certificate was actually renewed:
+Paket Debian sudah menyertakan `certbot.timer`. Tambahkan deploy hook agar Nginx hanya di-reload ketika sebuah sertifikat benar-benar diperbarui:
 
 ```bash
 #!/bin/sh
@@ -42,7 +43,7 @@ The Debian package already ships a `certbot.timer`. Add a deploy hook so Nginx r
 systemctl reload nginx
 ```
 
-Make it executable and rehearse a renewal:
+Jadikan executable, lalu latih proses pembaruannya:
 
 ```bash
 sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh

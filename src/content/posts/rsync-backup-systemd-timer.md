@@ -1,17 +1,18 @@
 ---
-title: "Incremental backups with rsync and a systemd timer"
-description: "Daily snapshot-style backups using rsync --link-dest, scheduled by a systemd timer instead of cron, with logs you can actually find."
+title: "Backup inkremental dengan rsync dan systemd timer"
+description: "Backup harian bergaya snapshot memakai rsync --link-dest, dijadwalkan dengan systemd timer alih-alih cron, dengan log yang benar-benar bisa ditemukan."
 date: 2025-08-30
 updated: 2026-10-05
 tags: [linux, backup, rsync, systemd, bash]
 featured: true
+lang: id
 ---
 
-Cron works, but systemd timers give you logging in the journal, missed-run catch-up with `Persistent=true`, and a unit you can start by hand to test. Paired with `rsync --link-dest`, you get daily snapshots that only cost disk space for files that changed.
+Cron memang bekerja, tetapi systemd timer memberi log di journal, menjalankan ulang jadwal yang terlewat lewat `Persistent=true`, dan unit yang bisa dijalankan manual untuk pengujian. Dipadukan dengan `rsync --link-dest`, Anda mendapat snapshot harian yang hanya memakan ruang disk untuk file yang berubah.
 
-## The backup script
+## Script backup
 
-Each run creates a dated directory. Unchanged files are hard links to the previous snapshot:
+Setiap eksekusi membuat direktori bertanggal. File yang tidak berubah menjadi hard link ke snapshot sebelumnya:
 
 ```bash
 #!/usr/bin/env bash
@@ -32,7 +33,7 @@ ln -sfn "$DEST/$TODAY" "$LATEST"
 find "$DEST" -maxdepth 1 -type d -name '20*' -mtime +30 -exec rm -rf {} +
 ```
 
-## The service and timer
+## Service dan timer
 
 ```ini
 # /etc/systemd/system/backup-snapshot.service
@@ -60,16 +61,16 @@ Persistent=true
 WantedBy=timers.target
 ```
 
-## Enable and test
+## Aktifkan dan uji
 
 ```bash
 sudo systemctl daemon-reload
 sudo systemctl enable --now backup-snapshot.timer
-sudo systemctl start backup-snapshot.service   # run once now
+sudo systemctl start backup-snapshot.service   # jalankan sekali sekarang
 systemctl list-timers backup-snapshot.timer
 journalctl -u backup-snapshot.service --since today
 ```
 
-**Update:** the retention line now uses `-mtime +30` on directories only, so a stray file in the snapshot folder can no longer be deleted by accident.
+**Update:** baris retensi sekarang memakai `-mtime +30` khusus untuk direktori, jadi file nyasar di folder snapshot tidak lagi bisa terhapus tanpa sengaja.
 
-A backup you have never restored is a hope, not a backup. Schedule a monthly restore test into a scratch directory.
+Backup yang belum pernah di-restore hanyalah harapan, bukan backup. Jadwalkan uji restore bulanan ke direktori sementara.

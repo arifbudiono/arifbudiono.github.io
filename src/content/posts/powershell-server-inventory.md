@@ -1,14 +1,15 @@
 ---
-title: "A Windows Server inventory in one PowerShell script"
-description: "Collecting OS version, uptime, disk space and pending reboots from many Windows Servers over PowerShell remoting, and exporting the result to CSV."
+title: "Inventaris Windows Server dalam satu script PowerShell"
+description: "Mengumpulkan versi OS, uptime, ruang disk, dan status pending reboot dari banyak Windows Server lewat PowerShell remoting, lalu mengekspornya ke CSV."
 date: 2026-03-21
 tags: [powershell, windows-server, automation]
 featured: false
+lang: id
 ---
 
-When someone asks "which servers still run 2016?", the answer should take seconds. PowerShell remoting plus CIM gives you a fleet inventory without installing an agent.
+Ketika ada yang bertanya "server mana yang masih memakai 2016?", jawabannya seharusnya didapat dalam hitungan detik. PowerShell remoting plus CIM memberi inventaris seluruh server tanpa perlu memasang agent.
 
-## The script
+## Script-nya
 
 ```powershell
 # Get-ServerInventory.ps1
@@ -40,11 +41,11 @@ $result |
 Write-Host "Saved $($result.Count) rows to $OutFile"
 ```
 
-## Run it
+## Menjalankannya
 
 ```powershell
 $servers = Get-ADComputer -Filter 'OperatingSystem -like "*Server*"' | Select-Object -ExpandProperty Name
 .\Get-ServerInventory.ps1 -ComputerName $servers
 ```
 
-Servers that are offline or block WinRM produce a non-terminating error and are simply missing from the CSV. Compare the row count with the input list to spot them.
+Server yang offline atau memblokir WinRM menghasilkan non-terminating error dan begitu saja tidak muncul di CSV. Bandingkan jumlah baris dengan daftar input untuk menemukannya.

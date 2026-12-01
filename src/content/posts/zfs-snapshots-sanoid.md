@@ -1,20 +1,21 @@
 ---
-title: "Automatic ZFS snapshots with sanoid"
-description: "Work in progress: snapshot policies with sanoid, replication with syncoid, and pruning old snapshots on a file server."
+title: "Snapshot ZFS otomatis dengan sanoid"
+description: "Masih dikerjakan: kebijakan snapshot dengan sanoid, replikasi dengan syncoid, dan pembersihan snapshot lama di file server."
 date: 2026-11-20
 tags: [linux, zfs, backup, storage]
 featured: false
 draft: true
+lang: id
 ---
 
-Draft. This post is excluded from production builds and only appears in `npm run dev`.
+Draft. Tulisan ini tidak ikut di build production dan hanya muncul di `npm run dev`.
 
-## Outline
+## Kerangka
 
-- Why snapshots are not backups on their own
-- A `sanoid.conf` policy for hourly, daily and monthly snapshots
-- Replicating to a second host with `syncoid`
-- Monitoring snapshot age
+- Mengapa snapshot saja belum bisa disebut backup
+- Kebijakan `sanoid.conf` untuk snapshot per jam, harian, dan bulanan
+- Replikasi ke host kedua dengan `syncoid`
+- Memantau umur snapshot
 
 ```ini
 # /etc/sanoid/sanoid.conf

@@ -1,14 +1,15 @@
 ---
-title: "Scheduled tasks as code with PowerShell"
-description: "Creating Windows scheduled tasks from a script, running them under a gMSA instead of a user password, and exporting them for review."
+title: "Scheduled task sebagai kode dengan PowerShell"
+description: "Membuat scheduled task Windows dari script, menjalankannya dengan gMSA alih-alih password user, dan mengekspornya untuk ditinjau."
 date: 2026-05-09
 tags: [powershell, windows-server, automation, scheduling]
 featured: false
+lang: id
 ---
 
-Clicking through Task Scheduler on ten servers is how configurations drift. The `ScheduledTasks` module lets you define a task once and apply it everywhere.
+Mengklik Task Scheduler di sepuluh server adalah awal dari konfigurasi yang melenceng satu sama lain. Modul `ScheduledTasks` memungkinkan Anda mendefinisikan task sekali dan menerapkannya di mana saja.
 
-## Define the task
+## Definisikan task
 
 ```powershell
 $action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
@@ -16,16 +17,16 @@ $action  = New-ScheduledTaskAction -Execute 'powershell.exe' `
 $trigger = New-ScheduledTaskTrigger -Daily -At 3am
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1)
 
-# Group Managed Service Account: no password to store or rotate
+# Group Managed Service Account: tidak ada password yang perlu disimpan atau dirotasi
 $principal = New-ScheduledTaskPrincipal -UserId 'CORP\svc-ops$' -LogonType Password
 
 Register-ScheduledTask -TaskName 'Ops\Cleanup-Temp' `
     -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force
 ```
 
-The trailing `$` in the account name marks a gMSA. The server must be allowed to retrieve its password (`PrincipalsAllowedToRetrieveManagedPassword`).
+Tanda `$` di akhir nama akun menandakan gMSA. Server harus diizinkan mengambil password-nya (`PrincipalsAllowedToRetrieveManagedPassword`).
 
-## Review what exists
+## Tinjau yang sudah ada
 
 ```powershell
 Get-ScheduledTask -TaskPath '\Ops\' |
@@ -34,4 +35,4 @@ Get-ScheduledTask -TaskPath '\Ops\' |
 Export-ScheduledTask -TaskName 'Cleanup-Temp' -TaskPath '\Ops\' | Out-File .\Cleanup-Temp.xml
 ```
 
-Keeping the exported XML in git gives you a diff whenever someone edits a task by hand.
+Menyimpan XML hasil ekspor di git memberi Anda diff setiap kali ada yang mengedit task secara manual.
