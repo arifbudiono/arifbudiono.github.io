@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import SearchBox from '../components/SearchBox.astro';
+
+const lead = 'Search all posts by title, description, tag or content.';
+---
+
+<BaseLayout title="Search" description={lead}>
+  <div class="container content">
+    <PageHeader eyebrow={['index', 'full-text']} title="Search" lead={lead} />
+    <div class="box">
+      <SearchBox />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .box {
+    margin-top: var(--space-6);
+  }
+</style>

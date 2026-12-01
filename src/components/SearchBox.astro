@@ -1,0 +1,126 @@
+---
+---
+
+<div class="search">
+  <form role="search" action="/search/" method="get" data-search-form>
+    <label for="search-input" class="visually-hidden">Search posts</label>
+    <input
+      id="search-input"
+      name="q"
+      type="search"
+      placeholder="search posts…"
+      autocomplete="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      data-search-input
+    />
+  </form>
+
+  <p class="status" role="status" aria-live="polite" data-search-status></p>
+  <ol class="results" data-search-results></ol>
+
+  <noscript>
+    <p class="status">Search needs JavaScript. You can browse <a href="/posts/">all posts</a> or <a href="/tags/">tags</a> instead.</p>
+  </noscript>
+</div>
+
+<script>
+  import { initSearch } from '../scripts/search';
+  initSearch();
+</script>
+
+<style>
+  input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    color: var(--c-text);
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    appearance: none;
+  }
+
+  input::placeholder {
+    color: var(--c-muted);
+    opacity: 1;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-color: var(--c-focus);
+  }
+
+  .status {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .status a {
+    color: var(--c-text);
+  }
+
+  .results {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+  }
+
+  .results:empty {
+    display: none;
+  }
+
+  .results :global(.result) {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--c-border);
+  }
+
+  .results :global(.result:last-child) {
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .results :global(.result-date) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .results :global(h2) {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+
+  .results :global(.result-title) {
+    color: var(--c-text);
+    text-decoration: none;
+  }
+
+  .results :global(.result-title:hover) {
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-underline-offset: 3px;
+  }
+
+  .results :global(.result-excerpt) {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--c-text-2);
+  }
+
+  .results :global(mark) {
+    background: var(--c-selection);
+    color: var(--c-text);
+    padding: 0 0.1em;
+  }
+</style>

@@ -15,6 +15,9 @@ export const SITE = {
   location: '', // e.g. "Jakarta, Indonesia"; empty = hidden
   intro:
     'I keep Linux and Windows servers boring: patched, backed up, and automated with Bash, Python and PowerShell.',
+  // Default social preview image (1200x630). Source: og/og-default.html
+  ogImage: '/og-default.png',
+  ogImageAlt: 'Arif, System Administrator: notes on Linux, Docker, Nginx, automation and Windows Server',
 };
 
 export const PROFILES = {

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import { SITE } from './src/config.ts';
 import { codeBlockWrapper, SHIKI_THEMES } from './src/lib/shiki-transformers.ts';
 
@@ -7,6 +8,12 @@ export default defineConfig({
   site: SITE.url,
   output: 'static',
   trailingSlash: 'always',
+  integrations: [
+    sitemap({
+      // The 404 page is never a landing page.
+      filter: (page) => !/\/404\/?$/.test(new URL(page).pathname),
+    }),
+  ],
   markdown: {
     syntaxHighlight: 'shiki',
     shikiConfig: {

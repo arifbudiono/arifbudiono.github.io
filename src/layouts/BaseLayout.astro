@@ -11,11 +11,27 @@ interface Props {
   description?: string;
   /** Bahasa halaman (BCP 47), misal "id" untuk post berbahasa Indonesia. */
   lang?: string;
+  /** Open Graph extras; pages default to type "website" and the default OG image. */
+  og?: {
+    type?: 'website' | 'article';
+    image?: string;
+    imageAlt?: string;
+    publishedTime?: Date;
+    modifiedTime?: Date;
+    tags?: string[];
+  };
+  /** Keep the page out of search engines (404). */
+  noindex?: boolean;
 }
 
-const { title, description = SITE.description, lang = SITE.lang } = Astro.props;
+const { title, description = SITE.description, lang = SITE.lang, og = {}, noindex = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE.author}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const ogType = og.type ?? 'website';
+const ogImage = new URL(og.image ?? SITE.ogImage, Astro.site).href;
+const ogImageAlt = og.imageAlt ?? SITE.ogImageAlt;
+const ogLocale = { en: 'en_US', id: 'id_ID' }[lang.split('-')[0]] ?? lang.replace('-', '_');
 
 // Hanya bobot yang terlihat di atas fold: nav/label (mono 400), isi (sans 400), judul (sans 700).
 const preloadFonts = [
@@ -33,7 +49,32 @@ const preloadFonts = [
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.author} · posts`} href="/rss.xml" />
+
+    {/* Open Graph */}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {og.publishedTime && <meta property="article:published_time" content={og.publishedTime.toISOString()} />}
+    {og.modifiedTime && <meta property="article:modified_time" content={og.modifiedTime.toISOString()} />}
+    {og.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+
+    {/* Twitter / X */}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE.title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     {preloadFonts.map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
