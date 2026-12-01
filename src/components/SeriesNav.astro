@@ -72,14 +72,12 @@ const next = index >= 0 && index < parts.length - 1 ? parts[index + 1] : undefin
 
   ol a {
     color: var(--c-text-2);
-    text-decoration: underline;
-    text-decoration-color: var(--c-border);
-    text-underline-offset: 3px;
+    text-decoration: none;
   }
 
-  ol a:hover {
+  ol a:hover,
+  ol a:focus-visible {
     color: var(--c-accent);
-    text-decoration-color: var(--c-accent);
   }
 
   [aria-current] {
