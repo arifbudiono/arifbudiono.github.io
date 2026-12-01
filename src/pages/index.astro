@@ -1,7 +1,18 @@
 ---
-// Temporary stage-1 page; the full home page is built in stage 6.
+// Temporary page; the full home page is built in stage 6.
+// The content summary below exercises lib/ helpers until real pages use them.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../config';
+import { formatDate, getFeaturedPosts, getPosts, getSeries } from '../lib/posts';
+import { getTagCounts } from '../lib/tags';
+import { getProjects } from '../lib/projects';
+
+const posts = await getPosts();
+const featured = await getFeaturedPosts(4);
+const series = await getSeries('Hardening a fresh Linux server');
+const tags = getTagCounts(posts);
+const projects = await getProjects();
+const drafts = posts.filter((p) => p.data.draft).length;
 ---
 
 <BaseLayout>
@@ -9,6 +20,15 @@ import { SITE } from '../config';
     <p class="label">00 <span class="sep">/</span> init</p>
     <h1>{SITE.author}<span class="cursor" aria-hidden="true">_</span></h1>
     <p class="lead">{SITE.description}</p>
+
+    <dl class="summary">
+      <dt>posts</dt><dd>{posts.length} ({drafts} draft)</dd>
+      <dt>featured</dt><dd>{featured.map((p) => p.data.title).join(' · ')}</dd>
+      <dt>series</dt><dd>{series.map((p) => `${p.data.seriesPart}. ${p.data.title}`).join(' · ')}</dd>
+      <dt>tags</dt><dd>{tags.map((t) => `#${t.tag} ${t.count}`).join('  ')}</dd>
+      <dt>projects</dt><dd>{projects.map((p) => p.data.title).join(' · ')}</dd>
+      <dt>newest</dt><dd>{posts[0] && `${formatDate(posts[0].data.date)} ${posts[0].data.title}`}</dd>
+    </dl>
   </section>
 </BaseLayout>
 
@@ -25,6 +45,26 @@ import { SITE } from '../config';
 
   .cursor {
     color: var(--c-accent);
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-7) 0 0;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--c-border);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .summary dt {
+    color: var(--c-muted);
+  }
+
+  .summary dd {
+    margin: 0;
+    min-width: 0;
   }
 
   .lead {
