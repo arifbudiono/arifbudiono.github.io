@@ -46,6 +46,9 @@ const preloadFonts = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Sets the stored theme before first paint (no FOUC). External, synchronous
+        file so it is allowed by `script-src 'self'` without 'unsafe-inline'. */}
+    <script is:inline src="/theme-init.js"></script>
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -79,18 +82,6 @@ const preloadFonts = [
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
     ))}
     <meta name="generator" content={Astro.generator} />
-
-    {/* Runs before first paint so a stored theme choice never flashes (FOUC). */}
-    <script is:inline>
-      (function () {
-        var d = document.documentElement;
-        d.classList.remove('no-js');
-        try {
-          var t = localStorage.getItem('theme');
-          if (t === 'light' || t === 'dark') d.dataset.theme = t;
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>
