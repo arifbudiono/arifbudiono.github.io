@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TerminalWindow from '../components/TerminalWindow.astro';
+import { NAV } from '../config';
+---
+
+<BaseLayout title="Page not found" description="The page you requested does not exist.">
+  <div class="container content">
+    <PageHeader
+      eyebrow={['error', '404']}
+      title="Page not found"
+      lead="The page you asked for does not exist, or it has moved."
+    />
+
+    <div class="terminal-wrap">
+      <TerminalWindow title="~: bash" label="Page not found, with links to the main sections">
+        <p><span class="prompt">$ </span>cd ./requested-page</p>
+        <p class="out">bash: cd: ./requested-page: No such file or directory</p>
+        <p><span class="prompt">$ </span>ls ~/</p>
+        <p class="dirs">
+          <a href="/">home/</a>
+          {NAV.map((item) => <a href={item.href}>{item.label}/</a>)}
+        </p>
+        <p><span class="prompt">$ </span><span class="cursor" aria-hidden="true">_</span></p>
+      </TerminalWindow>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .terminal-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .dirs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .dirs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>

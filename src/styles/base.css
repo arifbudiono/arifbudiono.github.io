@@ -122,6 +122,23 @@ samp {
   transform: none;
 }
 
+/* Terminal cursor "_". Blinks only when the user has not asked for reduced motion. */
+.cursor {
+  color: var(--c-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor {
+    animation: cursor-blink 1.1s steps(1) infinite;
+  }
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 /* Label monospace kecil: "INDEX / PAGE 1 OF 9", "01 / ABOUT" */
 .label {
   font-family: var(--font-mono);

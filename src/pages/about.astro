@@ -1,0 +1,66 @@
+---
+import '../styles/prose.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TerminalWindow from '../components/TerminalWindow.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { SITE } from '../config';
+
+const lead = `About ${SITE.author}, and what this site is for.`;
+---
+
+<BaseLayout title="About" description={lead}>
+  <div class="container prose-width">
+    <PageHeader eyebrow={['about', 'whoami']} title="About" lead={lead} />
+
+    <div class="terminal-wrap">
+      <TerminalWindow title={`${SITE.brand}: bash`} label="Profile summary">
+        <p><span class="prompt">$ </span>whoami</p>
+        <p class="out">{SITE.author.toLowerCase()}: {SITE.role.toLowerCase()}</p>
+        <p><span class="prompt">$ </span>cat focus.txt</p>
+        <p class="out">linux servers · docker · nginx · windows server</p>
+        <p class="out">automation with bash, python and powershell</p>
+        <p><span class="prompt">$ </span>uptime --pretty</p>
+        <p class="out">up and learning, load average: steady</p>
+        <p><span class="prompt">$ </span><span class="cursor" aria-hidden="true">_</span></p>
+      </TerminalWindow>
+    </div>
+
+    <div class="prose about-body">
+      <p>Hi, thanks for stopping by.</p>
+      <p>
+        I am a System Administrator. My work covers Linux servers in the cloud and on premises,
+        a Windows Server and Active Directory estate, and the glue between them: backups,
+        monitoring, reverse proxies, certificates and a growing pile of scripts.
+      </p>
+      <p>
+        I write here for two reasons. First, writing a procedure down is the best test of whether
+        I actually understand it. Second, most of what I know came from other people's notes, and
+        this is my way of returning the favour. Every post is something I have run on a real
+        machine, kept short enough to follow during an incident.
+      </p>
+      <p>
+        If something is wrong or out of date, I would like to know. The links below are the best
+        way to reach me.
+      </p>
+    </div>
+
+    <div class="links">
+      <SocialLinks />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .terminal-wrap {
+    margin-top: var(--space-6);
+  }
+
+  .about-body {
+    margin-top: var(--space-6);
+  }
+
+  .links {
+    margin-top: var(--space-6);
+  }
+</style>

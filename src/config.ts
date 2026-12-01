@@ -10,6 +10,11 @@ export const SITE = {
     'Notes and projects from a System Administrator: Linux servers, Python/Bash automation, Docker, Nginx, and Windows Server.',
   topics: ['linux', 'docker', 'nginx', 'automation'],
   lang: 'en',
+  // Home page hero (placeholders)
+  role: 'System Administrator',
+  location: '', // e.g. "Jakarta, Indonesia"; empty = hidden
+  intro:
+    'I keep Linux and Windows servers boring: patched, backed up, and automated with Bash, Python and PowerShell.',
 };
 
 export const PROFILES = {

@@ -1,0 +1,102 @@
+---
+/**
+ * Static terminal panel. Content goes in the slot; use these classes inside:
+ *   .prompt (the "$" before a command), .out (command output), .muted
+ */
+interface Props {
+  title: string;
+  /** Accessible name; defaults to the title. */
+  label?: string;
+}
+
+const { title, label = title } = Astro.props;
+---
+
+<figure class="terminal" aria-label={label}>
+  <figcaption class="bar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="title">{title}</span>
+  </figcaption>
+  <div class="screen">
+    <slot />
+  </div>
+</figure>
+
+<style>
+  .terminal {
+    margin: 0;
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    background-color: var(--c-code-bg);
+    background-image:
+      linear-gradient(var(--c-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 1rem 1rem;
+    overflow: hidden;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.25rem;
+    padding: 0 var(--space-4);
+    border-bottom: 1px solid var(--c-border);
+    background: var(--c-code-header);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--c-muted);
+  }
+
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c-border);
+  }
+
+  .dots i:first-child {
+    background: var(--c-accent);
+  }
+
+  .screen {
+    padding: var(--space-4) var(--space-5);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.75;
+    color: var(--c-text);
+    overflow-x: auto;
+  }
+
+  .screen :global(p) {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .screen :global(.prompt) {
+    color: var(--c-accent);
+    user-select: none;
+  }
+
+  .screen :global(.out),
+  .screen :global(.muted) {
+    color: var(--c-muted);
+  }
+
+  .screen :global(a) {
+    color: var(--c-text);
+    text-decoration: underline;
+    text-decoration-color: var(--c-accent);
+    text-underline-offset: 3px;
+  }
+
+  .screen :global(a:hover) {
+    color: var(--c-accent);
+  }
+</style>
