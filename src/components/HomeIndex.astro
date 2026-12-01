@@ -4,14 +4,27 @@ interface Props {
 }
 
 const { items } = Astro.props;
+
+/*
+ * Active entry without JavaScript (JS is limited to theme, search and copy):
+ * clicking an entry sets the URL hash, so its section becomes :target and the
+ * matching link is marked active via :has(). With no section targeted yet
+ * (fresh page load), the first entry is the active one, as in the reference.
+ * Scrolling by hand does not change the active entry; that would need JS.
+ */
+const targets = items.map((item) => `#${item.id}:target`).join(', ');
+const activeCss = [
+  `:root:not(:has(${targets})) .home-index a.lead`,
+  ...items.map((item) => `:root:has(#${item.id}:target) .home-index a[href="#${item.id}"]`),
+]
+  .map((selector) => `${selector} { --idx-color: var(--c-text); --idx-num: var(--c-accent); --idx-arrow: 1; }`)
+  .join('\n');
 ---
 
 <nav class="home-index" aria-label="On this page">
   <ol>
     {items.map((item, i) => (
       <li>
-        {/* The first entry is styled as the starting point, as in the reference;
-            there is no scroll tracking (JS is limited to theme, search and copy). */}
         <a href={`#${item.id}`} class:list={{ lead: i === 0 }}>
           <span class="num">{String(i + 1).padStart(2, '0')}</span>
           <span class="text">{item.label}</span>
@@ -21,6 +34,8 @@ const { items } = Astro.props;
     ))}
   </ol>
 </nav>
+
+<style is:inline set:html={activeCss}></style>
 
 <style>
   ol {
@@ -34,6 +49,7 @@ const { items } = Astro.props;
     border-bottom: 1px solid var(--c-border);
   }
 
+  /* Colors come from --idx-* so the active rules above only flip variables. */
   a {
     display: flex;
     align-items: center;
@@ -41,34 +57,24 @@ const { items } = Astro.props;
     min-height: 2.75rem;
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    color: var(--c-muted);
+    color: var(--idx-color, var(--c-muted));
     text-decoration: none;
   }
 
   .num {
     min-width: 1.5rem;
+    color: var(--idx-num, inherit);
   }
 
   .arrow {
     margin-left: auto;
-    opacity: 0;
+    opacity: var(--idx-arrow, 0);
   }
 
   a:hover,
-  a:focus-visible,
-  a.lead {
-    color: var(--c-text);
-  }
-
-  a:hover .num,
-  a:focus-visible .num,
-  a.lead .num {
-    color: var(--c-accent);
-  }
-
-  a:hover .arrow,
-  a:focus-visible .arrow,
-  a.lead .arrow {
-    opacity: 1;
+  a:focus-visible {
+    --idx-color: var(--c-text);
+    --idx-num: var(--c-accent);
+    --idx-arrow: 1;
   }
 </style>
