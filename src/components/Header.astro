@@ -3,37 +3,39 @@ import { NAV, SITE } from '../config';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || path.startsWith(href);
+const isActive = (href: string) => path.startsWith(href);
 ---
 
 <header class="site-header">
-  <div class="container"><div class="inner">
-    <div class="brand">
-      <a class="brand-name" href="/">{SITE.brand}</a>
-      <p class="topics" aria-label="Topik">
-        {SITE.topics.map((t, i) => (
-          <>
-            {i > 0 && <span class="dot" aria-hidden="true">·</span>}
-            <span>{t}</span>
-          </>
-        ))}
-      </p>
+  <div class="container">
+    <div class="inner">
+      <div class="brand">
+        <a class="brand-name" href="/">{SITE.brand}</a>
+        <p class="topics">
+          {SITE.topics.map((t, i) => (
+            <>
+              {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+              <span>{t}</span>
+            </>
+          ))}
+        </p>
+      </div>
+
+      <nav class="nav" aria-label="Main">
+        <ul>
+          {NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <ThemeToggle />
     </div>
-
-    <nav class="nav" aria-label="Navigasi utama">
-      <ul>
-        {NAV.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <ThemeToggle />
-  </div></div>
+  </div>
 </header>
 
 <style>

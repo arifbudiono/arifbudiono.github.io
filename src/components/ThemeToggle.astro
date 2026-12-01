@@ -1,7 +1,7 @@
 ---
 ---
 
-<div class="theme-toggle" role="group" aria-label="Tema warna">
+<div class="theme-toggle" role="group" aria-label="Color theme">
   <button type="button" data-theme-value="light" aria-pressed="false">light</button>
   <button type="button" data-theme-value="dark" aria-pressed="false">dark</button>
 </div>
@@ -21,7 +21,7 @@
     flex-shrink: 0;
   }
 
-  /* Tanpa JS toggle tidak berfungsi; tema tetap mengikuti sistem. */
+  /* Without JS the toggle can't work; the theme still follows the OS setting. */
   :global(.no-js) .theme-toggle {
     display: none;
   }

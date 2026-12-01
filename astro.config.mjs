@@ -1,9 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { SITE } from './src/config.ts';
 
 export default defineConfig({
-  // Placeholder: ganti dengan domain asli sebelum deploy (dipakai RSS, sitemap, canonical).
-  site: 'https://example.com',
+  site: SITE.url,
   output: 'static',
   trailingSlash: 'always',
 });

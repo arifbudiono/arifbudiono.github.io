@@ -5,15 +5,17 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container"><div class="inner">
-    <p>© {year} {SITE.author}</p>
-    <ul class="links" aria-label="Tautan sosial">
-      {SOCIAL.map((s) => (
-        <li><a href={s.href}>{s.label}</a></li>
-      ))}
-    </ul>
-    <p class="built">built with <a href="https://astro.build/">astro</a></p>
-  </div></div>
+  <div class="container">
+    <div class="inner">
+      <p>© {year} {SITE.author}</p>
+      <ul class="links" aria-label="Social links">
+        {SOCIAL.map((s) => (
+          <li><a href={s.href}>{s.label}</a></li>
+        ))}
+      </ul>
+      <p class="built">built with <a href="https://astro.build/">astro</a></p>
+    </div>
+  </div>
 </footer>
 
 <style>

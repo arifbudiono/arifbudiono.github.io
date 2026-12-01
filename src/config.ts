@@ -1,12 +1,20 @@
-// Identitas situs. Nilai bertanda placeholder diganti setelah data asli tersedia.
+// Site identity. Single source for name, URLs, and social links.
+// Placeholders: fill in `author` (full name) and `linkedin` when available.
+
 export const SITE = {
+  url: 'https://example.com', // placeholder, also set in astro.config.mjs
   brand: '~/arif',
-  author: 'Arif',
+  author: 'Arif', // placeholder until the full name is provided
   title: 'Arif: System Administrator',
   description:
-    'Catatan dan proyek seorang System Administrator: Linux server, automation Python/Bash, Docker, Nginx, dan Windows Server.',
+    'Notes and projects from a System Administrator: Linux servers, Python/Bash automation, Docker, Nginx, and Windows Server.',
   topics: ['linux', 'docker', 'nginx', 'automation'],
-  lang: 'id',
+  lang: 'en',
+};
+
+export const PROFILES = {
+  github: 'arifbudiono',
+  linkedin: '', // empty = link hidden
 };
 
 export const NAV = [
@@ -17,9 +25,8 @@ export const NAV = [
   { href: '/search/', label: 'search' },
 ] as const;
 
-// Placeholder: ganti dengan akun asli.
 export const SOCIAL = [
-  { href: 'https://github.com/', label: 'github' },
-  { href: 'https://www.linkedin.com/', label: 'linkedin' },
+  { href: `https://github.com/${PROFILES.github}`, label: 'github' },
+  { href: PROFILES.linkedin && `https://www.linkedin.com/in/${PROFILES.linkedin}/`, label: 'linkedin' },
   { href: '/rss.xml', label: 'rss' },
-] as const;
+].filter((link) => link.href);
