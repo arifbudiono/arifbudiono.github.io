@@ -6,7 +6,7 @@ import SocialLinks from '../components/SocialLinks.astro';
 import PostCard from '../components/PostCard.astro';
 import PostListItem from '../components/PostListItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { SITE } from '../config';
+import { ROLE_LINE, SITE } from '../config';
 import { getFeaturedPosts, getPosts } from '../lib/posts';
 import { getProjects } from '../lib/projects';
 
@@ -27,7 +27,7 @@ const sections = [
     <header class="hero">
       <div class="hero-inner">
         <h1 class="name">{SITE.author}<span class="cursor" aria-hidden="true">_</span></h1>
-        <p class="role">{SITE.role}</p>
+        <p class="role">{ROLE_LINE}</p>
         {SITE.location && <p class="location">{SITE.location}</p>}
         <p class="intro">{SITE.intro}</p>
         <HomeIndex items={sections} />
@@ -98,11 +98,11 @@ const sections = [
   }
 
   /* Hero */
+  /* Wraps between words only (never inside "Budiono"). */
   .name {
     font-size: var(--fs-hero);
     line-height: 1;
     letter-spacing: -0.03em;
-    overflow-wrap: anywhere;
   }
 
   .role {
@@ -226,6 +226,11 @@ const sections = [
     .hero-inner {
       position: sticky;
       top: var(--space-6);
+    }
+
+    /* The hero column is 19rem wide; keep the longest word of the name inside it. */
+    .name {
+      font-size: 3.5rem;
     }
 
     .hero {

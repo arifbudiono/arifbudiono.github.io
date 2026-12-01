@@ -1,24 +1,28 @@
 // Site identity. Single source for name, URLs, and social links.
-// Placeholders: fill in `author` (full name) and `linkedin` when available.
+// Placeholders: `url` (domain) and `linkedin`.
 
 export const SITE = {
   url: 'https://example.com', // placeholder, also set in astro.config.mjs
   brand: '~/arif',
-  author: 'Arif', // placeholder until the full name is provided
-  title: 'Arif: System Administrator',
+  author: 'Arif Budiono',
+  title: 'Arif Budiono: System Administrator',
   description:
     'Notes and projects from a System Administrator: Linux servers, Python/Bash automation, Docker, Nginx, and Windows Server.',
   topics: ['linux', 'docker', 'nginx', 'automation'],
   lang: 'en',
-  // Home page hero (placeholders)
+  // Home page hero
   role: 'System Administrator',
-  location: '', // e.g. "Jakarta, Indonesia"; empty = hidden
+  company: 'IMIP', // empty = hidden
+  location: 'Morowali, Indonesia', // empty = hidden
   intro:
     'I keep Linux and Windows servers boring: patched, backed up, and automated with Bash, Python and PowerShell.',
   // Default social preview image (1200x630). Source: og/og-default.html
   ogImage: '/og-default.png',
-  ogImageAlt: 'Arif, System Administrator: notes on Linux, Docker, Nginx, automation and Windows Server',
+  ogImageAlt: 'Arif Budiono, System Administrator: notes on Linux, Docker, Nginx, automation and Windows Server',
 };
+
+/** "System Administrator, IMIP" (or just the role when no company is set). */
+export const ROLE_LINE = [SITE.role, SITE.company].filter(Boolean).join(', ');
 
 export const PROFILES = {
   github: 'arifbudiono',

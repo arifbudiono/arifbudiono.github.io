@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import TerminalWindow from '../components/TerminalWindow.astro';
 import SocialLinks from '../components/SocialLinks.astro';
-import { SITE } from '../config';
+import { ROLE_LINE, SITE } from '../config';
 
 const lead = `About ${SITE.author}, and what this site is for.`;
 ---
@@ -16,7 +16,13 @@ const lead = `About ${SITE.author}, and what this site is for.`;
     <div class="terminal-wrap">
       <TerminalWindow title={`${SITE.brand}: bash`} label="Profile summary">
         <p><span class="prompt">$ </span>whoami</p>
-        <p class="out">{SITE.author.toLowerCase()}: {SITE.role.toLowerCase()}</p>
+        <p class="out">{SITE.author.toLowerCase()}: {ROLE_LINE.toLowerCase()}</p>
+        {SITE.location && (
+          <>
+            <p><span class="prompt">$ </span>echo $LOCATION</p>
+            <p class="out">{SITE.location.toLowerCase()}</p>
+          </>
+        )}
         <p><span class="prompt">$ </span>cat focus.txt</p>
         <p class="out">linux servers · docker · nginx · windows server</p>
         <p class="out">automation with bash, python and powershell</p>
