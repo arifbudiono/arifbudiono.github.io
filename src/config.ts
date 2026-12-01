@@ -1,5 +1,5 @@
 // Site identity. Single source for name, URLs, and social links.
-// Placeholders: `url` (domain) and `linkedin`.
+// Placeholder: `url` (domain).
 
 export const SITE = {
   url: 'https://example.com', // placeholder, also set in astro.config.mjs
@@ -26,7 +26,7 @@ export const ROLE_LINE = [SITE.role, SITE.company].filter(Boolean).join(', ');
 
 export const PROFILES = {
   github: 'arifbudiono',
-  linkedin: '', // empty = link hidden
+  linkedin: 'arif-budionoo', // empty = link hidden
 };
 
 export const NAV = [
