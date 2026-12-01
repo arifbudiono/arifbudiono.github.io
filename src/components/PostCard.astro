@@ -36,7 +36,14 @@ const month = date.toISOString().slice(0, 7);
     padding: var(--space-5);
   }
 
-  .post-card:hover .title a {
+  /* Same hover as the /tags/ grid cells: surface background + accent title. */
+  .post-card:hover,
+  .post-card:focus-within {
+    background: var(--c-surface);
+  }
+
+  .post-card:hover .title a,
+  .post-card:focus-within .title a {
     color: var(--c-accent);
   }
 
