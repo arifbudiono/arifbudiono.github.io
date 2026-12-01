@@ -56,6 +56,7 @@
   --c-selection: #ffd9c7;
   --c-code-bg: #ffffff;
   --c-code-header: #f7f6f3;
+  --c-grid: rgba(17, 17, 17, 0.05);
 }
 
 @media (min-width: 48rem) {
@@ -80,6 +81,7 @@
     --c-selection: #5a2a14;
     --c-code-bg: #101114;
     --c-code-header: #1b1c1f;
+    --c-grid: rgba(236, 235, 232, 0.04);
   }
 }
 
@@ -98,4 +100,5 @@
   --c-selection: #5a2a14;
   --c-code-bg: #101114;
   --c-code-header: #1b1c1f;
+  --c-grid: rgba(236, 235, 232, 0.04);
 }

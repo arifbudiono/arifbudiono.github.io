@@ -1,0 +1,76 @@
+---
+import type { TagCount } from '../lib/tags';
+import { tagUrl } from '../lib/tags';
+
+interface Props {
+  tags: TagCount[];
+}
+
+const { tags } = Astro.props;
+---
+
+<ul class="tag-grid">
+  {tags.map(({ tag, count }) => (
+    <li>
+      <a href={tagUrl(tag)}>
+        <span class="name">#{tag}</span>
+        <span class="count">
+          {count}<span class="visually-hidden"> {count === 1 ? 'post' : 'posts'}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--c-border);
+    border-left: 1px solid var(--c-border);
+  }
+
+  li {
+    border-right: 1px solid var(--c-border);
+    border-bottom: 1px solid var(--c-border);
+    min-width: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 3rem;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+
+  .name {
+    color: var(--c-text);
+    overflow-wrap: anywhere;
+  }
+
+  .count {
+    color: var(--c-muted);
+    font-size: var(--fs-xs);
+  }
+
+  a:hover {
+    background: var(--c-surface);
+  }
+
+  a:hover .name {
+    color: var(--c-accent);
+  }
+
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+</style>

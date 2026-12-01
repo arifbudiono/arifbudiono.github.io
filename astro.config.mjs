@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { SITE } from './src/config.ts';
-import { codeBlockWrapper } from './src/lib/shiki-transformers.ts';
+import { codeBlockWrapper, SHIKI_THEMES } from './src/lib/shiki-transformers.ts';
 
 export default defineConfig({
   site: SITE.url,
@@ -12,7 +12,7 @@ export default defineConfig({
     shikiConfig: {
       // Both themes are emitted as CSS variables (--shiki-light / --shiki-dark);
       // src/styles/code.css picks one to match the site theme.
-      themes: { light: 'github-light-default', dark: 'github-dark-default' },
+      themes: SHIKI_THEMES,
       defaultColor: false,
       wrap: false,
       langAlias: { pwsh: 'powershell', ps1: 'powershell' },

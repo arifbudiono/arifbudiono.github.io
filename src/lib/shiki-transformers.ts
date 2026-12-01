@@ -26,6 +26,17 @@ interface HastRoot {
   children: HastNode[];
 }
 
+/** Shared by Markdown (astro.config.mjs) and the <Code> component (ProjectCard). */
+export const SHIKI_THEMES = { light: 'github-light-default', dark: 'github-dark-default' } as const;
+
+/** For short, non-scrolling snippets: drop Shiki's tabindex so they add no tab stop. */
+export const noFocusablePre = {
+  name: 'no-focusable-pre',
+  pre(node: HastElement) {
+    delete node.properties.tabindex;
+  },
+};
+
 /** Display names for fence languages; anything else is shown as written. */
 const LABELS: Record<string, string> = {
   sh: 'bash',

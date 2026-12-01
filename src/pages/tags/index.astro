@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import TagGrid from '../../components/TagGrid.astro';
+import { getPosts } from '../../lib/posts';
+import { getTagCounts } from '../../lib/tags';
+
+const tags = getTagCounts(await getPosts());
+---
+
+<BaseLayout title="All tags" description="Every topic on the site, with the number of posts for each.">
+  <div class="container content">
+    <PageHeader eyebrow={['index', `${tags.length} tags`]} title="All tags" />
+    <div class="grid-wrap">
+      <TagGrid tags={tags} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .grid-wrap {
+    margin-top: var(--space-6);
+  }
+</style>

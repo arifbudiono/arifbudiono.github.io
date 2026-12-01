@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getProjects } from '../lib/projects';
+
+const projects = await getProjects();
+const lead = 'Tools and scripts I built to run servers with less clicking. Each card links to its GitHub repository.';
+---
+
+<BaseLayout title="Projects" description={lead}>
+  <div class="container content">
+    <PageHeader eyebrow={['index', `${projects.length} projects`]} title="Projects" lead={lead} />
+
+    <ul class="project-list">
+      {projects.map((project, i) => (
+        <li><ProjectCard project={project} index={i + 1} /></li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .project-list {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+    margin: var(--space-6) 0 0;
+    padding: 0;
+  }
+</style>
