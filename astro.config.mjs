@@ -8,10 +8,6 @@ export default defineConfig({
   site: SITE.url,
   output: 'static',
   trailingSlash: 'always',
-  // No inline <style>/<script>: everything ships as files so the CSP can use
-  // style-src 'self' and script-src 'self' without 'unsafe-inline'.
-  build: { inlineStylesheets: 'never' },
-  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [
     sitemap({
       // The 404 page is never a landing page.

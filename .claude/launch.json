@@ -12,12 +12,6 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "preview", "--", "--port", "4330"],
       "port": 4330
-    },
-    {
-      "name": "serve-dist",
-      "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/serve-dist.mjs", "8080"],
-      "port": 8080
     }
   ]
 }
