@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import '../styles/prose.css';
+import '../styles/code.css';
 import BaseLayout from './BaseLayout.astro';
 import PostMeta from '../components/PostMeta.astro';
 import TagList from '../components/TagList.astro';
@@ -42,6 +43,11 @@ const seriesParts = series ? await getSeries(series) : [];
     </footer>
   </article>
 </BaseLayout>
+
+<script>
+  import { initCopyButtons } from '../scripts/copy-code';
+  initCopyButtons();
+</script>
 
 <style>
   .post-header {

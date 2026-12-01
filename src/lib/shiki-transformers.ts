@@ -1,0 +1,74 @@
+/**
+ * Shiki transformer that wraps each highlighted block in
+ *   <figure class="code-block" data-lang="bash">
+ *     <figcaption class="code-header"><span class="code-lang">bash</span></figcaption>
+ *     <pre>…</pre>
+ *   </figure>
+ * The copy button is added client-side (src/scripts/copy-code.ts), so the
+ * markup stays clean when JavaScript is unavailable.
+ *
+ * Minimal local types keep this file free of a direct `shiki`/`hast` import:
+ * both are Astro internals, not dependencies of this project.
+ */
+interface HastText {
+  type: 'text';
+  value: string;
+}
+interface HastElement {
+  type: 'element';
+  tagName: string;
+  properties: Record<string, unknown>;
+  children: HastNode[];
+}
+type HastNode = HastElement | HastText | { type: string };
+interface HastRoot {
+  type: 'root';
+  children: HastNode[];
+}
+
+/** Display names for fence languages; anything else is shown as written. */
+const LABELS: Record<string, string> = {
+  sh: 'bash',
+  shell: 'bash',
+  zsh: 'bash',
+  console: 'bash',
+  yml: 'yaml',
+  ps1: 'powershell',
+  pwsh: 'powershell',
+  ps: 'powershell',
+  docker: 'dockerfile',
+  conf: 'nginx',
+  py: 'python',
+  plaintext: 'text',
+  txt: 'text',
+  '': 'text',
+};
+
+export const languageLabel = (lang = '') => LABELS[lang.toLowerCase()] ?? lang.toLowerCase();
+
+export const codeBlockWrapper = {
+  name: 'code-block-wrapper',
+  root(this: { options: { lang?: string } }, root: HastRoot) {
+    const label = languageLabel(this.options.lang);
+    const header: HastElement = {
+      type: 'element',
+      tagName: 'figcaption',
+      properties: { className: ['code-header'] },
+      children: [
+        {
+          type: 'element',
+          tagName: 'span',
+          properties: { className: ['code-lang'] },
+          children: [{ type: 'text', value: label }],
+        },
+      ],
+    };
+    const figure: HastElement = {
+      type: 'element',
+      tagName: 'figure',
+      properties: { className: ['code-block'], dataLang: label },
+      children: [header, ...root.children],
+    };
+    return { type: 'root', children: [figure] } satisfies HastRoot;
+  },
+};

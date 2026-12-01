@@ -1,7 +1,7 @@
 /*
  * Article typography. Scoped to .prose so page chrome is unaffected.
  * Line length is capped by --w-prose (~70 characters).
- * Full code block styling (language label, copy button) arrives in stage 4.
+ * Code blocks are styled in code.css.
  */
 .prose {
   max-width: var(--w-prose);
@@ -87,17 +87,6 @@
   background: var(--c-surface);
   color: var(--c-text);
   overflow-wrap: anywhere;
-}
-
-/* Interim: long lines scroll inside the block, never the page. */
-.prose pre {
-  overflow-x: auto;
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  font-size: 0.875rem;
-  line-height: 1.65;
-  tab-size: 4;
 }
 
 .prose table {

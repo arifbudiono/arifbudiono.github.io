@@ -54,6 +54,8 @@
   --c-accent-contrast: #ffffff;
   --c-focus: #b93d0a;
   --c-selection: #ffd9c7;
+  --c-code-bg: #ffffff;
+  --c-code-header: #f7f6f3;
 }
 
 @media (min-width: 48rem) {
@@ -76,6 +78,8 @@
     --c-accent-contrast: #161719;
     --c-focus: #ff8a57;
     --c-selection: #5a2a14;
+    --c-code-bg: #101114;
+    --c-code-header: #1b1c1f;
   }
 }
 
@@ -92,4 +96,6 @@
   --c-accent-contrast: #161719;
   --c-focus: #ff8a57;
   --c-selection: #5a2a14;
+  --c-code-bg: #101114;
+  --c-code-header: #1b1c1f;
 }
