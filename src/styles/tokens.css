@@ -1,0 +1,95 @@
+/*
+ * Design tokens. Light adalah default; dark aktif lewat prefers-color-scheme
+ * (bila user belum memilih) atau data-theme="dark" (pilihan user).
+ */
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono",
+    Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Skala tipografi */
+  --fs-xs: 0.75rem;     /* 12px: nav, label, tag */
+  --fs-sm: 0.8125rem;   /* 13px: meta mono */
+  --fs-base: 1rem;      /* 16px: isi */
+  --fs-md: 1.125rem;    /* 18px: lead */
+  --fs-lg: 1.25rem;     /* 20px: judul kartu */
+  --fs-xl: clamp(2rem, 1.5rem + 2.5vw, 2.75rem);     /* H1 halaman */
+  --fs-hero: clamp(2.75rem, 2rem + 4vw, 4.5rem);     /* nama di home */
+
+  --lh-tight: 1.15;
+  --lh-body: 1.75;
+  --tracking-label: 0.08em;
+
+  /* Spacing (kelipatan 4px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* Lebar */
+  --w-page: 71rem;      /* 1136px: header, footer, home */
+  --w-content: 51rem;   /* 816px: halaman indeks */
+  --w-prose: 43.5rem;   /* ~70 karakter: artikel */
+  --gutter: var(--space-4);
+
+  --radius: 2px;
+  --header-h: 3.25rem;
+
+  /* Warna: light */
+  color-scheme: light;
+  --c-bg: #f3f2ef;
+  --c-surface: #ffffff;
+  --c-surface-2: #eae8e3;
+  --c-border: #d9d6cf;
+  --c-text: #111111;
+  --c-text-2: #33322f;
+  --c-muted: #5f5e59;
+  --c-accent: #b93d0a;
+  --c-accent-contrast: #ffffff;
+  --c-focus: #b93d0a;
+  --c-selection: #ffd9c7;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --gutter: var(--space-6);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --c-bg: #161719;
+    --c-surface: #1c1d20;
+    --c-surface-2: #232428;
+    --c-border: #2b2d31;
+    --c-text: #ecebe8;
+    --c-text-2: #c9c8c4;
+    --c-muted: #8f9195;
+    --c-accent: #ff6b2c;
+    --c-accent-contrast: #161719;
+    --c-focus: #ff8a57;
+    --c-selection: #5a2a14;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #161719;
+  --c-surface: #1c1d20;
+  --c-surface-2: #232428;
+  --c-border: #2b2d31;
+  --c-text: #ecebe8;
+  --c-text-2: #c9c8c4;
+  --c-muted: #8f9195;
+  --c-accent: #ff6b2c;
+  --c-accent-contrast: #161719;
+  --c-focus: #ff8a57;
+  --c-selection: #5a2a14;
+}

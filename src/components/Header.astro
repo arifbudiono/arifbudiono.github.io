@@ -1,0 +1,153 @@
+---
+import { NAV, SITE } from '../config';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container"><div class="inner">
+    <div class="brand">
+      <a class="brand-name" href="/">{SITE.brand}</a>
+      <p class="topics" aria-label="Topik">
+        {SITE.topics.map((t, i) => (
+          <>
+            {i > 0 && <span class="dot" aria-hidden="true">·</span>}
+            <span>{t}</span>
+          </>
+        ))}
+      </p>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <ul>
+        {NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <ThemeToggle />
+  </div></div>
+</header>
+
+<style>
+  .site-header {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "brand toggle"
+      "nav   nav";
+    align-items: center;
+    column-gap: var(--space-4);
+    padding-block: var(--space-2);
+    border-bottom: 1px solid var(--c-border);
+  }
+
+  .brand {
+    grid-area: brand;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .brand-name {
+    color: var(--c-text);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    padding-block: var(--space-2);
+  }
+
+  .brand-name:hover {
+    color: var(--c-accent);
+  }
+
+  .topics {
+    display: none;
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+
+  .dot {
+    margin-inline: 0.5em;
+  }
+
+  .nav {
+    grid-area: nav;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--space-2);
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .nav a:hover {
+    color: var(--c-text);
+  }
+
+  .nav a[aria-current="page"] {
+    color: var(--c-text);
+    font-weight: 600;
+  }
+
+  .nav a[aria-current="page"]::before {
+    content: "▸";
+    color: var(--c-accent);
+    margin-right: 0.15em;
+    font-size: 0.75em;
+  }
+
+  .inner > :global(.theme-toggle) {
+    grid-area: toggle;
+  }
+
+  @media (min-width: 48rem) {
+    .inner {
+      grid-template-columns: 1fr auto auto;
+      grid-template-areas: "brand nav toggle";
+      column-gap: var(--space-5);
+      min-height: var(--header-h);
+      padding-block: var(--space-1);
+    }
+
+    .nav {
+      margin-inline: 0;
+    }
+
+    .nav ul {
+      gap: var(--space-2);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .topics {
+      display: block;
+    }
+  }
+</style>

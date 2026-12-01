@@ -1,0 +1,47 @@
+---
+// Halaman sementara untuk tahap 1; home lengkap dibangun di tahap 6.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout>
+  <section class="container intro">
+    <p class="label">00 <span class="sep">/</span> init</p>
+    <h1>{SITE.author}<span class="cursor" aria-hidden="true">_</span></h1>
+    <p class="lead">{SITE.description}</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-top: var(--space-8);
+  }
+
+  h1 {
+    margin-top: var(--space-4);
+    font-size: var(--fs-hero);
+    letter-spacing: -0.02em;
+  }
+
+  .cursor {
+    color: var(--c-accent);
+  }
+
+  .lead {
+    margin-top: var(--space-5);
+    max-width: var(--w-prose);
+    font-size: var(--fs-md);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>
