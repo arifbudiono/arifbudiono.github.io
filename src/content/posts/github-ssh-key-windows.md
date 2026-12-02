@@ -1,7 +1,7 @@
 ---
 title: "Setup SSH key untuk GitHub di Windows"
 description: "Membuat SSH key ed25519, memuatnya ke ssh-agent bawaan Windows, mendaftarkannya ke GitHub, dan menghindari jebakan umum: Git memakai ssh.exe yang salah, port 22 diblokir, serta email kantor ikut ter-publish."
-date: 2026-12-02
+date: 2026-12-01
 tags: [git, github, ssh, windows]
 featured: false
 lang: id
