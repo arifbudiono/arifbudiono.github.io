@@ -1,6 +1,5 @@
 # Build the Astro site (+ Pagefind index) and publish dist/ to GitHub Pages.
 # One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
-# Before going live, set SITE.url in src/config.ts to the real address.
 name: Deploy to GitHub Pages
 
 on:

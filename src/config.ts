@@ -1,8 +1,7 @@
 // Site identity. Single source for name, URLs, and social links.
-// Placeholder: `url` (domain).
 
 export const SITE = {
-  url: 'https://example.com', // placeholder, also set in astro.config.mjs
+  url: 'https://arifbudiono.github.io', // GitHub Pages; astro.config.mjs reads this
   brand: '~/arif',
   author: 'Arif Budiono',
   title: 'Arif Budiono: System Administrator',
