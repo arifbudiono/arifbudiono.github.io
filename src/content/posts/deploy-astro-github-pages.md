@@ -2,6 +2,7 @@
 title: "Meng-online-kan website statis ke GitHub Pages"
 description: "Langkah demi langkah memublikasikan website statis Astro ke GitHub Pages: membuat repository, push kode, build otomatis dengan GitHub Actions, sampai domain sendiri. Contohnya situs ini."
 date: 2026-12-02
+updated: 2026-12-02
 tags: [git, github, deployment, astro]
 featured: false
 lang: id
@@ -16,6 +17,33 @@ Alurnya seperti ini: kode di-push ke GitHub, GitHub Actions menjalankan `npm run
 - Akun GitHub
 - Git terpasang di komputer (`git --version` untuk mengecek)
 - Proyek yang sudah bisa di-build di lokal: `npm run build` lolos tanpa error
+
+## Menjalankan dan menghentikan di lokal
+
+Sebelum online, biasakan mengecek situs di komputer sendiri. Jalankan perintah berikut dari folder proyek:
+
+```bash
+npm run dev
+```
+
+Buka `http://localhost:4321`. Setiap kali file disimpan, halaman di browser langsung ter-update tanpa perlu restart.
+
+Untuk **menghentikan**, tekan **Ctrl+C** di terminal tempat server berjalan. Di Windows, bila muncul pertanyaan *"Terminate batch job (Y/N)?"*, jawab `Y`.
+
+Kalau terminalnya sudah tertutup, server bisa tertinggal di latar belakang dan muncul pesan *"Another astro dev server is already running"* saat menjalankan ulang. Hentikan dengan:
+
+```bash
+npx astro dev stop
+```
+
+`npm run dev` belum bisa menguji pencarian, karena indeks Pagefind baru dibuat saat build. Untuk melihat hasil akhir persis seperti nanti di GitHub Pages, gunakan `build` lalu `preview`:
+
+```bash
+npm run build      # build ke dist/ + indeks pencarian
+npm run preview    # sajikan dist/ di http://localhost:4321
+```
+
+Cara menghentikannya sama: Ctrl+C, atau `npx astro preview stop` bila server tertinggal. `dev` dan `preview` memakai port yang sama, jadi jalankan salah satu saja.
 
 ## 1. Tentukan nama repository dan alamat situs
 
