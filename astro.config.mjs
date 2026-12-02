@@ -7,7 +7,11 @@ import { codeBlockWrapper, SHIKI_THEMES } from './src/lib/shiki-transformers.ts'
 export default defineConfig({
   site: SITE.url,
   output: 'static',
-  trailingSlash: 'always',
+  // Output is still /page/index.html and every link ends in "/". 'ignore' only
+  // lets `astro dev`/`preview` serve /about like /about/ and show our own 404
+  // for unknown URLs without a slash, instead of Astro's built-in error page.
+  // GitHub Pages behaves the same way (it redirects /about -> /about/).
+  trailingSlash: 'ignore',
   integrations: [
     sitemap({
       // The 404 page is never a landing page.

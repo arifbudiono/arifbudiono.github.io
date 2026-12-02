@@ -8,8 +8,13 @@ interface Props {
   next?: string;
 }
 
-const { current, last, prev, next } = Astro.props;
 const pad = (n: number) => String(n).padStart(2, '0');
+// paginate() follows `trailingSlash: 'ignore'` and omits the slash; the site's
+// URLs always end in "/" (canonical, sitemap), so add it to avoid a redirect.
+const withSlash = (url?: string) => (url && !url.endsWith('/') ? `${url}/` : url);
+const prev = withSlash(Astro.props.prev);
+const next = withSlash(Astro.props.next);
+const { current, last } = Astro.props;
 ---
 
 {last > 1 && (
