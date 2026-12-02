@@ -84,7 +84,9 @@ export function initSearch() {
     status.textContent = text;
   };
 
-  async function run(query: string) {
+  // Arrow function, not a hoisted `function` declaration, so TypeScript keeps the
+  // null checks above (list/status/input are known to exist inside it).
+  const run = async (query: string) => {
     const id = ++latest;
     const q = query.trim();
 
@@ -116,7 +118,7 @@ export function initSearch() {
     list.replaceChildren(...matches.slice(0, MAX_RESULTS).map(renderResult));
     const shown = total > MAX_RESULTS ? `, showing the first ${MAX_RESULTS}` : '';
     setStatus(total ? `${total} ${total === 1 ? 'result' : 'results'} for "${q}"${shown}` : `No results for "${q}"`);
-  }
+  };
 
   input.addEventListener('input', () => {
     window.clearTimeout(timer);

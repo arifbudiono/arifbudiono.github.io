@@ -10,21 +10,34 @@
  * Minimal local types keep this file free of a direct `shiki`/`hast` import:
  * both are Astro internals, not dependencies of this project.
  */
+// Shapes match hast's Text / Element / Root closely enough for Shiki's
+// ShikiTransformer types (property values follow hast's `Properties`).
+type HastPropertyValue = string | number | boolean | (string | number)[] | null | undefined;
 interface HastText {
   type: 'text';
   value: string;
 }
+interface HastComment {
+  type: 'comment';
+  value: string;
+}
+interface HastDoctype {
+  type: 'doctype';
+}
 interface HastElement {
   type: 'element';
   tagName: string;
-  properties: Record<string, unknown>;
+  properties: Record<string, HastPropertyValue>;
   children: HastNode[];
 }
-type HastNode = HastElement | HastText | { type: string };
+/** What an element may contain (hast ElementContent). */
+type HastNode = HastElement | HastText | HastComment;
 interface HastRoot {
   type: 'root';
-  children: HastNode[];
+  children: (HastNode | HastDoctype)[];
 }
+
+const isElementContent = (node: HastNode | HastDoctype): node is HastNode => node.type !== 'doctype';
 
 /** Shared by Markdown (astro.config.mjs) and the <Code> component (ProjectCard). */
 export const SHIKI_THEMES = { light: 'github-light-default', dark: 'github-dark-default' } as const;
@@ -78,7 +91,7 @@ export const codeBlockWrapper = {
       type: 'element',
       tagName: 'figure',
       properties: { className: ['code-block'], dataLang: label },
-      children: [header, ...root.children],
+      children: [header, ...root.children.filter(isElementContent)],
     };
     return { type: 'root', children: [figure] } satisfies HastRoot;
   },
