@@ -116,6 +116,8 @@ git push -u origin main
 
 Saat push pertama, Git akan meminta login. Di Windows biasanya muncul jendela login GitHub dari Git Credential Manager.
 
+Lebih suka SSH daripada HTTPS? Ikuti [Setup SSH key untuk GitHub di Windows](/posts/github-ssh-key-windows/), lalu gunakan remote `git@github.com:arifbudiono/arifbudiono.github.io.git`.
+
 ## 6. Tambahkan workflow GitHub Actions
 
 Buat file `.github/workflows/deploy.yml`. Workflow ini berjalan setiap kali ada push ke branch `main`:
