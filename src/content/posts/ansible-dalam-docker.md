@@ -1,188 +1,217 @@
 ---
-title: "Menjalankan Ansible dari container Docker: target container dan server"
-description: "Membungkus Ansible dalam image Docker agar tidak perlu dipasang di host, lalu memakainya untuk dua jenis target: container lewat Docker API dan server biasa lewat SSH, dalam satu inventory."
+title: "Lab Ansible dengan Docker Compose: target container dan server"
+description: "Membangun lab Ansible dengan Docker Compose: satu container sebagai control node, satu container Ubuntu dengan SSH sebagai target, ditambah server sungguhan. Login memakai key, bukan password, dan host key tetap diverifikasi."
 date: 2026-12-08
 tags: [ansible, docker, automation, linux]
 featured: false
 lang: id
 ---
 
-Di [tulisan pengantar Ansible](/posts/ansible-playbook-pertama/), Ansible dipasang langsung di control node dengan `pipx`. Cara lain yang sering lebih praktis adalah menjalankan Ansible **di dalam container**:
+Di [tulisan pengantar Ansible](/posts/ansible-playbook-pertama/), Ansible dipasang langsung di control node. Untuk belajar dan menguji playbook, lebih nyaman bila semuanya berjalan di Docker:
 
-- Host tidak perlu Python, pip, atau Ansible. Cukup Docker.
-- Seluruh tim memakai versi Ansible dan collection yang sama persis, karena semuanya terkunci di image.
-- Image yang sama bisa dipakai di laptop, server admin, maupun pipeline CI.
+- Host cukup punya Docker. Ansible, Python, dan SSH client ada di dalam container.
+- Target latihan berupa container Ubuntu yang bisa dibuang dan dibuat ulang kapan saja.
+- Playbook yang sudah lolos di container bisa langsung diarahkan ke server sungguhan.
 
-Tulisan ini membangun image tersebut, lalu memakainya untuk dua jenis target sekaligus: **container** yang dihubungi lewat Docker API, dan **server biasa** yang dihubungi lewat SSH. Bila Docker belum terpasang, lihat dulu [tulisan dasar Docker](/posts/docker-dasar-ubuntu-sles/).
-
-## Gambaran besar
+Lab ini berisi tiga mesin:
 
 ```text
 host (Docker terpasang)
-└── container "ansible"  ── control node
-    ├── /var/run/docker.sock ──► container target1, target2   (Docker API)
-    └── SSH ───────────────────► web1, db1                    (server biasa)
+├── ansible-master   container, control node (Ansible + SSH client)
+├── ubuntu-target    container, target latihan (sshd + Python)
+│        └─ keduanya di network Docker "ansible-net"
+└── vm-eksternal     server/VM sungguhan di 192.0.2.10, dihubungi lewat SSH
 ```
 
-Container Ansible tidak berjalan terus. Setiap perintah membuat container baru, menjalankan Ansible, lalu container dihapus (`--rm`). Yang tersisa hanya hasil kerjanya di target.
+Bila Docker belum terpasang, lihat dulu [tulisan dasar Docker](/posts/docker-dasar-ubuntu-sles/).
 
-## 1. Image untuk control node
-
-Buat folder proyek, misalnya `ansible-lab/`, lalu `Dockerfile`:
-
-```dockerfile
-FROM python:3.13-slim
-
-# Klien SSH untuk target server; git untuk collection/role dari repository.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends openssh-client git \
- && rm -rf /var/lib/apt/lists/*
-
-# ansible-core + SDK Docker untuk koneksi ke container.
-# Untuk tim, kunci versinya, misalnya "ansible-core==2.18.*".
-RUN pip install --no-cache-dir ansible-core docker
-
-# Collection untuk koneksi dan module Docker.
-RUN ansible-galaxy collection install community.docker
-
-WORKDIR /work
-```
-
-Build image-nya:
-
-```bash
-docker build -t ansible-cn .
-docker run --rm ansible-cn ansible --version
-```
-
-Image ini memakai `ansible-core`, yaitu Ansible tanpa kumpulan collection besar. Collection yang dibutuhkan dipasang eksplisit, sehingga image tetap kecil dan isinya jelas.
-
-## 2. Perintah pembungkus
-
-Perintah `docker run` lengkapnya cukup panjang, jadi simpan sebagai alias di `~/.bashrc`:
-
-```bash
-alias ansible-docker='docker run --rm -it \
-  -v "$PWD":/work \
-  -v "$HOME/.ssh":/root/.ssh:ro \
-  -v /var/run/docker.sock:/var/run/docker.sock \
-  ansible-cn'
-```
-
-Setiap mount punya fungsi:
-
-| Mount | Fungsi |
-|---|---|
-| `$PWD:/work` | Folder proyek (inventory, playbook) terlihat di dalam container |
-| `~/.ssh:/root/.ssh:ro` | Key dan `known_hosts` untuk target SSH, hanya baca |
-| `docker.sock` | Akses ke Docker host, untuk target berupa container |
-
-> Mount `docker.sock` memberi container akses setara root ke host. Pakai hanya untuk image yang Anda bangun sendiri, dan jangan tambahkan bila tidak ada target container.
-
-Setelah alias aktif, perintah Ansible dijalankan dengan awalan `ansible-docker`:
-
-```bash
-ansible-docker ansible --version
-ansible-docker ansible-playbook -i inventory.yml site.yml
-```
-
-## 3. Siapkan target container
-
-Sebagai contoh, jalankan dua container target. Ansible butuh Python di target, jadi gunakan image yang sudah membawanya:
-
-```bash
-docker run -d --name target1 python:3.13-slim sleep infinity
-docker run -d --name target2 python:3.13-slim sleep infinity
-```
-
-`sleep infinity` hanya menjaga container tetap hidup untuk latihan. Untuk container aplikasi sungguhan, targetnya adalah container yang memang sedang berjalan.
-
-Tidak ada SSH di dalam container ini. Ansible masuk lewat Docker API, sama seperti `docker exec`.
-
-## 4. Siapkan target server
-
-Untuk server biasa, syaratnya sama seperti di tulisan pengantar: user admin dengan key SSH dan sudo, serta Python 3. Login sekali dari host sebelum memakai Ansible:
-
-```bash
-ssh deploy@10.0.0.11
-```
-
-Langkah ini mencatat host key server ke `~/.ssh/known_hosts`. Karena folder `.ssh` di-mount read-only, container Ansible tidak bisa menambahkan host key baru sendiri, sehingga server yang belum pernah dikunjungi akan ditolak dengan error *Host key verification failed*. Perilaku ini justru aman: Anda memverifikasi setiap server baru secara sadar.
-
-## 5. Satu inventory untuk dua jenis target
-
-Format YAML memudahkan pengaturan per kelompok. Simpan sebagai `inventory.yml`:
-
-```yaml
-all:
-  children:
-    containers:
-      hosts:
-        target1:
-        target2:
-      vars:
-        ansible_connection: community.docker.docker_api
-        ansible_python_interpreter: /usr/local/bin/python3
-
-    servers:
-      hosts:
-        web1:
-          ansible_host: 10.0.0.11
-        db1:
-          ansible_host: 10.0.0.21
-      vars:
-        ansible_user: deploy
-```
-
-- Di kelompok `containers`, **nama host adalah nama container**, dan `ansible_connection` memakai Docker API, bukan SSH.
-- `ansible_python_interpreter` ditulis eksplisit karena image `python:slim` menaruh Python di `/usr/local/bin`.
-- Kelompok `servers` memakai koneksi default, yaitu SSH.
-
-Uji koneksi ke semua target sekaligus:
-
-```bash
-ansible-docker ansible -i inventory.yml all -m ping
-```
+## Struktur folder
 
 ```text
-target1 | SUCCESS => {"changed": false, "ping": "pong"}
-target2 | SUCCESS => {"changed": false, "ping": "pong"}
-web1    | SUCCESS => {"changed": false, "ping": "pong"}
-db1     | SUCCESS => {"changed": false, "ping": "pong"}
+~/docker/ansible/
+├── docker-compose.yml
+├── Dockerfile            # image ansible-master
+├── Dockerfile.target     # image ubuntu-target
+├── .dockerignore
+├── keys/                 # key SSH khusus lab, jangan di-commit
+│   ├── ansible_lab
+│   └── ansible_lab.pub
+└── playbooks/            # di-mount ke /ansible di ansible-master
+    ├── ansible.cfg
+    ├── hosts.ini
+    └── site.yml
 ```
 
-## 6. Playbook untuk kedua target
+## 1. Buat key SSH khusus lab
 
-`site.yml` berisi tiga play. Play pertama berlaku untuk semua target, dua lainnya menyesuaikan perbedaannya:
+Semua login di lab ini memakai key, termasuk ke container target. Buat key terpisah dari key pribadi Anda, supaya bisa dicabut kapan saja tanpa mengganggu akses lain:
+
+```bash
+mkdir -p ~/docker/ansible/keys && cd ~/docker/ansible
+ssh-keygen -t ed25519 -f keys/ansible_lab -N "" -C "ansible-lab"
+chmod 600 keys/ansible_lab
+```
+
+Key ini sengaja tanpa passphrase agar Ansible bisa berjalan tanpa ditanya. Karena itu, gunakan hanya untuk lab dan server yang memang dikelola Ansible.
+
+Cegah private key ikut terkirim ke Docker saat build. Buat `.dockerignore`:
+
+```text
+keys/ansible_lab
+```
+
+Bila folder ini disimpan di Git, tambahkan juga `keys/` ke `.gitignore`.
+
+## 2. Image control node: `Dockerfile`
+
+```dockerfile
+FROM ubuntu:24.04
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      ansible openssh-client iputils-ping vim-tiny \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /ansible
+CMD ["/bin/bash"]
+```
+
+- `ubuntu:24.04`, bukan `ubuntu:latest`, supaya versi Ubuntu dan Ansible tidak berubah diam-diam saat image dibangun ulang.
+- Paket `ansible` dari repository Ubuntu sudah membawa Python dan kumpulan collection umum. Versinya sedikit di belakang rilis terbaru, tapi stabil untuk lab.
+- `rm -rf /var/lib/apt/lists/*` membuang cache daftar paket agar image lebih kecil.
+
+## 3. Image target: `Dockerfile.target`
+
+Container target dibuat menyerupai server: ada sshd dan Python, dan login root hanya boleh dengan key.
+
+```dockerfile
+FROM ubuntu:24.04
+
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      openssh-server python3 \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /run/sshd /root/.ssh \
+ && chmod 700 /root/.ssh \
+ && sed -i -E 's/^#?PermitRootLogin .*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config \
+ && sed -i -E 's/^#?PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
+
+# Hanya public key yang masuk ke image.
+COPY keys/ansible_lab.pub /root/.ssh/authorized_keys
+RUN chmod 600 /root/.ssh/authorized_keys
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd", "-D", "-e"]
+```
+
+Tidak ada password di sini. Password yang di-set dengan `RUN ... chpasswd` akan ikut tersimpan di riwayat image dan bisa dilihat siapa pun lewat `docker history`. Dengan `PermitRootLogin prohibit-password` dan `PasswordAuthentication no`, satu-satunya cara masuk adalah dengan key lab.
+
+## 4. `docker-compose.yml`
+
+Kedua container didefinisikan sebagai service, sehingga otomatis berada di network `ansible-net` yang sama dan bisa saling memanggil dengan nama:
+
+```yaml
+services:
+  ansible-master:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ansible-master
+    tty: true
+    stdin_open: true
+    volumes:
+      - ./playbooks:/ansible
+      - ./keys/ansible_lab:/root/.ssh/ansible_lab:ro
+    networks:
+      - ansible-net
+    depends_on:
+      - ubuntu-target
+
+  ubuntu-target:
+    build:
+      context: .
+      dockerfile: Dockerfile.target
+    container_name: ubuntu-target
+    networks:
+      - ansible-net
+
+networks:
+  ansible-net:
+    driver: bridge
+```
+
+- `tty` dan `stdin_open` membuat `ansible-master` tetap hidup, sehingga bisa dimasuki dengan `docker exec`.
+- Yang di-mount hanya **satu file key lab**, dan read-only (`:ro`). Me-mount seluruh `~/.ssh` host secara read-write akan memberi root di dalam container kendali atas key dan `authorized_keys` milik user di host.
+- `ubuntu-target` tidak membuka port ke host. Ia hanya bisa dijangkau dari dalam network `ansible-net`.
+
+## 5. Siapkan server sungguhan
+
+Pasang public key lab ke user admin di server, lalu login sekali untuk memastikan semuanya berjalan:
+
+```bash
+ssh-copy-id -i keys/ansible_lab.pub admin@192.0.2.10
+ssh -i keys/ansible_lab admin@192.0.2.10 'sudo -v && python3 --version'
+```
+
+User `admin` perlu hak sudo. Bila sudo meminta password, jalankan playbook nanti dengan opsi `-K`.
+
+## 6. Inventory dan konfigurasi Ansible
+
+`playbooks/hosts.ini`:
+
+```ini
+[container]
+ubuntu-target ansible_user=root
+
+[vms]
+vm-eksternal ansible_host=192.0.2.10 ansible_user=admin
+
+[all:vars]
+ansible_ssh_private_key_file=/root/.ssh/ansible_lab
+ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
+```
+
+`playbooks/ansible.cfg`:
+
+```ini
+[defaults]
+inventory = hosts.ini
+```
+
+Tentang `StrictHostKeyChecking`:
+
+- `no` membuat SSH menerima host key apa pun, setiap saat. Bila ada yang menyamar sebagai server Anda, Ansible tetap terhubung tanpa peringatan.
+- `accept-new` menerima host key **sekali** untuk host yang belum dikenal, lalu menolak bila key itu berubah di kemudian hari. Ini kompromi yang aman untuk lab maupun server.
+
+Host key yang diterima disimpan di `/root/.ssh/known_hosts` di dalam `ansible-master`. Bila container itu dibuat ulang, host key akan diterima ulang sekali lagi.
+
+## 7. Playbook: `playbooks/site.yml`
 
 ```yaml
 - name: Kenali semua target
   hosts: all
   tasks:
-    - name: Tampilkan OS dan jenis koneksi
+    - name: Tampilkan OS
       ansible.builtin.debug:
-        msg: >-
-          {{ inventory_hostname }}:
-          {{ ansible_distribution }} {{ ansible_distribution_version }}
-          via {{ ansible_connection | default('ssh') }}
+        msg: "{{ inventory_hostname }}: {{ ansible_distribution }} {{ ansible_distribution_version }}"
 
-- name: Konfigurasi container
-  hosts: containers
+- name: Konfigurasi container target
+  hosts: container
   tasks:
-    - name: Pasang curl
+    - name: Pasang paket dasar
       ansible.builtin.apt:
-        name: curl
+        name: [curl, htop]
         state: present
         update_cache: true
 
     - name: Tulis file penanda
       ansible.builtin.copy:
         dest: /etc/dikelola-ansible
-        content: "Dikelola oleh Ansible dari container control node\n"
+        content: "Dikelola oleh ansible-master\n"
         mode: "0644"
 
 - name: Konfigurasi server
-  hosts: servers
+  hosts: vms
   become: true
   tasks:
     - name: Pasang paket dasar
@@ -195,42 +224,72 @@ db1     | SUCCESS => {"changed": false, "ping": "pong"}
     - name: Tulis file penanda
       ansible.builtin.copy:
         dest: /etc/dikelola-ansible
-        content: "Dikelola oleh Ansible dari container control node\n"
+        content: "Dikelola oleh ansible-master\n"
         mode: "0644"
 ```
 
-Perbedaan utamanya ada di `become`. Proses di container contoh berjalan sebagai root, jadi tidak perlu sudo. Di server, Ansible login sebagai `deploy` lalu naik ke root dengan `become: true`.
+Perbedaannya hanya di `become`. Di container target Ansible sudah login sebagai root. Di server, Ansible login sebagai `admin` lalu naik ke root lewat sudo.
 
-Jalankan dengan simulasi dulu, lalu sungguhan:
+## 8. Jalankan lab
 
-```bash
-ansible-docker ansible-playbook -i inventory.yml site.yml --check --diff
-ansible-docker ansible-playbook -i inventory.yml site.yml
-```
-
-Bila dijalankan kedua kali, `PLAY RECAP` harus menunjukkan `changed=0` di semua target.
-
-## 7. Cek hasilnya
-
-Di target container:
+Bangun dan nyalakan kedua container:
 
 ```bash
-docker exec target1 cat /etc/dikelola-ansible
-docker exec target1 curl --version
+cd ~/docker/ansible
+docker compose up -d --build
+docker compose ps
 ```
 
-Di target server:
+Masuk ke control node dan uji koneksi:
 
 ```bash
-ssh deploy@10.0.0.11 cat /etc/dikelola-ansible
+docker exec -it ansible-master bash
+ansible all -m ping
 ```
 
-## Catatan dan jebakan
+```text
+ubuntu-target | SUCCESS => {"changed": false, "ping": "pong"}
+vm-eksternal  | SUCCESS => {"changed": false, "ping": "pong"}
+```
 
-- **Container tanpa Python.** Banyak image minimal (Alpine, distroless) tidak membawa Python, sehingga module biasa gagal. Untuk Alpine, pasang dulu lewat `ansible.builtin.raw: apk add --no-cache python3`. Untuk image distroless, Ansible memang bukan alat yang tepat.
-- **Perubahan di container bersifat sementara.** Paket yang dipasang Ansible ke container hilang ketika container dibuat ulang dari image-nya. Untuk perubahan permanen, ubah Dockerfile. Target container paling cocok untuk pengecekan, perbaikan darurat, atau menguji playbook sebelum dijalankan ke server.
-- **Folder proyek di Windows.** Bila folder proyek ada di drive Windows dan di-mount dari WSL, Ansible bisa menolak `ansible.cfg` dengan pesan *world writable directory*. Itu sebabnya contoh di atas memakai `-i inventory.yml` secara eksplisit. Simpan proyek di filesystem WSL (`~/ansible-lab`) agar `ansible.cfg` terbaca normal.
-- **Permission key SSH.** SSH menolak private key yang bisa dibaca orang lain (*UNPROTECTED PRIVATE KEY FILE*). Pastikan `chmod 600 ~/.ssh/id_ed25519` di host sebelum di-mount.
-- **Container di Docker host lain.** Contoh di sini memakai Docker host yang sama dengan tempat container Ansible berjalan. Untuk mengelola container di server lain, cara paling sederhana adalah menjalankan image `ansible-cn` yang sama di server tersebut.
+Jalankan playbook, simulasi dulu lalu sungguhan:
 
-Dengan pola ini, satu image kecil menjadi "toolbox" Ansible yang bisa dibawa ke mana saja, dan satu inventory cukup untuk mengelola container maupun server biasa.
+```bash
+ansible-playbook site.yml --check --diff -K
+ansible-playbook site.yml -K
+```
+
+Perintah yang sama juga bisa dijalankan dari host tanpa masuk ke container:
+
+```bash
+docker exec -it ansible-master ansible-playbook site.yml -K
+```
+
+Jalankan playbook sekali lagi. `PLAY RECAP` harus menunjukkan `changed=0` di kedua target.
+
+## Jebakan yang perlu diketahui
+
+- **Salah ketik nama variabel tidak menghasilkan error.** Ansible menganggap `ansibel_password` sebagai variabel biasa dan mengabaikannya. Bila login tidak berperilaku seperti yang diharapkan, cek ejaan variabel `ansible_*` lebih dulu. `ansible-inventory --host ubuntu-target` menampilkan semua variabel yang berlaku untuk satu host.
+- **Login dengan password butuh `sshpass`.** Paket itu tidak ada di image control node, dan memang sebaiknya tidak dipakai. Key lebih aman dan tidak perlu disimpan sebagai teks biasa.
+- **Perubahan di container target bersifat sementara.** Paket yang dipasang Ansible hilang ketika `ubuntu-target` dibuat ulang (`docker compose up --build` atau `down`/`up`). Itu justru berguna untuk latihan: target selalu bisa dikembalikan ke kondisi bersih.
+- **Semua target dari image yang sama berbagi host key.** Host key sshd dibuat saat image dibangun. Untuk lab ini wajar, tapi jangan jadikan pola untuk container produksi.
+
+## Alternatif: tanpa SSH di container
+
+Bila yang ingin dikelola adalah container aplikasi yang tidak menjalankan sshd, Ansible bisa masuk lewat Docker API dengan connection plugin `community.docker.docker_api`. Syaratnya, control node punya SDK Python `docker` dan akses ke `/var/run/docker.sock` di host:
+
+```ini
+[apps]
+web-app ansible_connection=community.docker.docker_api
+```
+
+Mount `docker.sock` memberi container akses setara root ke host, jadi gunakan hanya untuk control node yang Anda bangun sendiri.
+
+## Membersihkan lab
+
+```bash
+docker compose down          # hentikan dan hapus kedua container
+docker compose down --rmi local   # sekaligus hapus image yang dibangun lab ini
+```
+
+Key di `keys/` tetap ada. Bila lab tidak dipakai lagi, hapus juga public key `ansible-lab` dari `~/.ssh/authorized_keys` user `admin` di server.
