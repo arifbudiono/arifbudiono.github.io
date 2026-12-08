@@ -188,7 +188,7 @@ Gunakan tag versi (`:1.0`) alih-alih hanya `latest`, agar jelas versi mana yang 
 
 ## Compose untuk lebih dari satu container
 
-Begitu layanan terdiri dari beberapa container, perintah `docker run` yang panjang lebih rapi ditulis sebagai `compose.yaml`:
+Begitu layanan terdiri dari beberapa container, perintah `docker run` yang panjang lebih rapi ditulis sebagai `docker-compose.yaml`:
 
 ```yaml
 services:
